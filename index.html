@@ -28,27 +28,27 @@ window.__safeCall = function (name) {
 </script>
 <style>
   :root {
-    --bg: #1a1a2e;
-    --surface: #2a2a3e;
-    --overlay: #45475a;
-    --text: #cdd6f4;
-    --subtext: #a6adc8;
-    --accent: #89b4fa;
-    --accent-hover: #74a0f5;
-    --green: #a6e3a1;
-    --red: #f38ba8;
-    --yellow: #f9e2af;
-    --muted: #6c7086;
-    --xmas-gold: #ffd700;
-    --xmas-red: #e74c3c;
-    --xmas-green: #2ecc71;
-    --xmas-red-deep: #b5303a;
+    --bg: #100e14;
+    --surface: #18151f;
+    --overlay: #2c2636;
+    --text: #f1e9e4;
+    --subtext: #afa29c;
+    --accent: #ff7b3a;
+    --accent-hover: #ff945e;
+    --green: #7ee787;
+    --red: #ff5c5c;
+    --yellow: #ffb84d;
+    --muted: #706678;
+    --xmas-gold: #ff7b3a;
+    --xmas-red: #e03e2d;
+    --xmas-green: #ff945e;
+    --xmas-red-deep: #7a1c12;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: linear-gradient(180deg, #1a1a2e 0%, #143026 55%, #0b241c 100%);
+    background: radial-gradient(ellipse at 50% 105%, #3a1108 0%, #190c10 42%, #0a090d 100%);
     color: var(--text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
@@ -65,8 +65,8 @@ window.__safeCall = function (name) {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 200px;
-    background: radial-gradient(ellipse at 50% 100%, rgba(255, 200, 80, 0.06) 0%, transparent 70%);
+    height: 260px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255, 85, 20, 0.16) 0%, transparent 70%);
     pointer-events: none;
     z-index: 0;
   }
@@ -84,36 +84,17 @@ window.__safeCall = function (name) {
     z-index: 1;
   }
 
-  /* Candy-cane frame: striped border wraps the card on all four sides */
+  /* Dark volcanic frame: molten ember border */
   .card-border {
-    background: repeating-linear-gradient(45deg, var(--xmas-red-deep) 0 12px, var(--xmas-gold) 12px 24px);
+    background: linear-gradient(135deg, #ff5500 0%, #7a1c12 35%, #2b1820 65%, #ff8800 100%);
     border-radius: 20px;
-    padding: 5px;
+    padding: 3px;
     width: 100%;
     max-width: 880px;
     margin: 0 auto;
     position: relative;
     z-index: 1;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,80,80,0.04);
-  }
-
-  /* Snow pile at the base of the card (spans full candy-cane frame) */
-  .card-border::after {
-    content: '';
-    position: absolute;
-    bottom: -8px; left: 0; right: 0;
-    height: 36px;
-    background: linear-gradient(180deg, #ffffff 0%, #eaf2fc 55%, #dce8f5 100%);
-    clip-path: polygon(
-      0% 100%, 0% 55%,
-      5% 30%, 12% 50%, 20% 15%, 28% 45%, 36% 8%,
-      44% 42%, 52% 22%, 60% 52%, 70% 12%, 78% 38%,
-      86% 20%, 94% 48%, 100% 55%, 100% 100%
-    );
-    filter: drop-shadow(0 3px 6px rgba(120,160,220,.35));
-    opacity: 0.95;
-    pointer-events: none;
-    z-index: 1;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75), 0 0 44px rgba(255,69,0,0.14);
   }
 
   .container {
@@ -153,15 +134,13 @@ window.__safeCall = function (name) {
     }
   }
 
-  /* Garland lights row at the top of the card interior */
+  /* Subtle volcanic glow bar at the top of the card */
   .container .snow-cap {
     position: absolute;
-    top: -1px; left: -5px; right: -5px;
-    height: 12px;
-    background: radial-gradient(circle at 8px 6px, #e74c3c 3px, transparent 3.5px), radial-gradient(circle at 24px 6px, #2ecc71 3px, transparent 3.5px), radial-gradient(circle at 40px 6px, #ffd700 3px, transparent 3.5px), radial-gradient(circle at 56px 6px, #e74c3c 3px, transparent 3.5px), radial-gradient(circle at 72px 6px, #2ecc71 3px, transparent 3.5px), radial-gradient(circle at 88px 6px, #ffd700 3px, transparent 3.5px);
-    background-size: 96px 12px;
-    background-repeat: repeat-x;
-    opacity: 0.9;
+    top: 0; left: 24px; right: 24px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #ff5500 30%, #ffb84d 50%, #ff5500 70%, transparent 100%);
+    opacity: 0.7;
     pointer-events: none;
     z-index: 1;
   }
@@ -279,7 +258,7 @@ window.__safeCall = function (name) {
   .btn-primary {
     width: 100%;
     padding: 14px;
-    background: linear-gradient(135deg, #e8b730, #c0392b);
+    background: linear-gradient(135deg, #ff6a00, #b81d13);
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -288,7 +267,7 @@ window.__safeCall = function (name) {
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
     margin-top: 8px;
-    box-shadow: 0 4px 12px rgba(232,183,48,0.2);
+    box-shadow: 0 4px 14px rgba(255, 90, 20, 0.28);
   }
 
   .btn-primary:hover {
@@ -1033,51 +1012,67 @@ self.onmessage = async function (event) {
     H = canvas.height = window.innerHeight;
   }
 
-  let bokeh = [];
-  let snowflakes = [];
+  let fireballs = [];
+  let sparks = [];
+
+  function spawnFireball(initial) {
+    const spreadFromCenter = (Math.random() - 0.5) * W * 0.9;
+    return {
+      x: W * 0.5 + spreadFromCenter,
+      y: initial ? Math.random() * H : H + Math.random() * 40 + 10,
+      r: Math.random() * 5.5 + 2.5,
+      vy: -(Math.random() * 2.1 + 0.9),
+      vx: (spreadFromCenter / (W || 1)) * 0.9 + (Math.random() - 0.5) * 0.6,
+      alpha: Math.random() * 0.45 + 0.55,
+      wobble: Math.random() * 0.04 + 0.01,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
 
   function init() {
     resize();
     stars = [];
-    const count = Math.floor((W * H) / 4000);
+    const count = Math.floor((W * H) / 4500);
     for (let i = 0; i < count; i++) {
-      const warm = Math.random() < 0.3;
       stars.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: Math.random() * 2.0 + 0.5,
-        speed: Math.random() * 0.3 + 0.05,
-        alpha: Math.random() * 0.6 + 0.4,
-        twinkle: Math.random() * 0.02 + 0.005,
-        warm: warm
+        r: Math.random() * 1.4 + 0.4,
+        speed: -(Math.random() * 0.25 + 0.05),
+        alpha: Math.random() * 0.35 + 0.15,
+        twinkle: Math.random() * 0.015 + 0.005,
+        warm: Math.random() < 0.75
       });
     }
     bokeh = [];
-    const bokehCount = Math.max(8, Math.floor(count / 25));
+    const bokehCount = Math.max(8, Math.floor(count / 22));
     for (let i = 0; i < bokehCount; i++) {
       bokeh.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: Math.random() * 4 + 3,
-        speed: Math.random() * 0.15 + 0.03,
-        alpha: Math.random() * 0.25 + 0.1,
+        r: Math.random() * 8 + 4,
+        speed: -(Math.random() * 0.35 + 0.1),
+        alpha: Math.random() * 0.22 + 0.08,
         twinkle: Math.random() * 0.008 + 0.002,
-        hue: Math.random() < 0.5 ? 'gold' : 'red'
+        hue: Math.random() < 0.5 ? 'orange' : 'red'
       });
     }
-    // Snowflakes
-    snowflakes = [];
-    const snowCount = Math.floor(count / 8);
-    for (let i = 0; i < snowCount; i++) {
-      snowflakes.push({
+    // Volcanic fireballs erupting upward
+    fireballs = [];
+    const fireballCount = Math.max(22, Math.floor(count / 5));
+    for (let i = 0; i < fireballCount; i++) {
+      fireballs.push(spawnFireball(true));
+    }
+    sparks = [];
+    const sparkCount = Math.max(18, Math.floor(count / 6));
+    for (let i = 0; i < sparkCount; i++) {
+      sparks.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: Math.random() * 2.5 + 1,
-        speed: Math.random() * 0.8 + 0.3,
-        drift: (Math.random() - 0.5) * 0.4,
-        alpha: Math.random() * 0.5 + 0.3,
-        wobble: Math.random() * 0.02 + 0.005,
-        phase: Math.random() * Math.PI * 2
+        r: Math.random() * 1.8 + 0.8,
+        vy: -(Math.random() * 2.8 + 1.2),
+        vx: (Math.random() - 0.5) * 1.0,
+        alpha: Math.random() * 0.6 + 0.3
       });
     }
   }
@@ -1087,16 +1082,16 @@ self.onmessage = async function (event) {
     for (const b of bokeh) {
       b.y += b.speed;
       b.alpha += b.twinkle * (Math.random() > 0.5 ? 1 : -1);
-      if (b.alpha < 0.08) b.alpha = 0.08;
-      if (b.alpha > 0.35) b.alpha = 0.35;
-      if (b.y > H + 10) { b.y = -10; b.x = Math.random() * W; }
+      if (b.alpha < 0.06) b.alpha = 0.06;
+      if (b.alpha > 0.3) b.alpha = 0.3;
+      if (b.y < -20) { b.y = H + 20; b.x = Math.random() * W; }
       const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-      if (b.hue === 'gold') {
-        grad.addColorStop(0, `rgba(255, 215, 100, ${b.alpha})`);
-        grad.addColorStop(1, `rgba(255, 215, 100, 0)`);
+      if (b.hue === 'orange') {
+        grad.addColorStop(0, `rgba(255, 120, 30, ${b.alpha})`);
+        grad.addColorStop(1, `rgba(255, 120, 30, 0)`);
       } else {
-        grad.addColorStop(0, `rgba(255, 80, 80, ${b.alpha})`);
-        grad.addColorStop(1, `rgba(255, 80, 80, 0)`);
+        grad.addColorStop(0, `rgba(220, 40, 20, ${b.alpha})`);
+        grad.addColorStop(1, `rgba(220, 40, 20, 0)`);
       }
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
@@ -1106,25 +1101,48 @@ self.onmessage = async function (event) {
     for (const s of stars) {
       s.y += s.speed;
       s.alpha += s.twinkle * (Math.random() > 0.5 ? 1 : -1);
-      if (s.alpha < 0.3) s.alpha = 0.3;
-      if (s.alpha > 1.0) s.alpha = 1.0;
-      if (s.y > H) { s.y = -2; s.x = Math.random() * W; }
+      if (s.alpha < 0.1) s.alpha = 0.1;
+      if (s.alpha > 0.5) s.alpha = 0.5;
+      if (s.y < -4) { s.y = H + 4; s.x = Math.random() * W; }
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = s.warm ? `rgba(255, 230, 150, ${s.alpha})` : `rgba(220, 230, 255, ${s.alpha})`;
+      ctx.fillStyle = s.warm ? `rgba(255, 140, 60, ${s.alpha})` : `rgba(180, 160, 160, ${s.alpha})`;
       ctx.fill();
     }
-    // Snowflakes (drawn on top)
-    for (const f of snowflakes) {
-      f.y += f.speed;
-      f.phase += f.wobble;
-      f.x += f.drift + Math.sin(f.phase) * 0.3;
-      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
-      if (f.x > W + 5) f.x = -5;
-      if (f.x < -5) f.x = W + 5;
+    // Small rising sparks
+    for (const sp of sparks) {
+      sp.y += sp.vy;
+      sp.x += sp.vx + (Math.random() - 0.5) * 0.4;
+      if (sp.y < -10 || sp.x < -10 || sp.x > W + 10) {
+        sp.y = H + 10;
+        sp.x = W * 0.5 + (Math.random() - 0.5) * W * 0.85;
+      }
       ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 200, 80, ${sp.alpha})`;
+      ctx.fill();
+    }
+    // Volcanic fireballs (drawn on top with glowing core)
+    for (let i = 0; i < fireballs.length; i++) {
+      const f = fireballs[i];
+      f.y += f.vy;
+      f.phase += f.wobble;
+      f.x += f.vx + Math.sin(f.phase) * 0.45;
+      if (f.y < -f.r * 3 || f.x < -20 || f.x > W + 20) {
+        fireballs[i] = spawnFireball(false);
+        continue;
+      }
+      const heightRatio = Math.max(0, Math.min(1, f.y / (H || 1)));
+      const a = f.alpha * (0.35 + 0.65 * heightRatio);
+      const glowR = f.r * 2.4;
+      const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, glowR);
+      grad.addColorStop(0, `rgba(255, 240, 170, ${a})`);
+      grad.addColorStop(0.35, `rgba(255, 115, 20, ${a * 0.9})`);
+      grad.addColorStop(0.7, `rgba(210, 35, 10, ${a * 0.45})`);
+      grad.addColorStop(1, `rgba(120, 10, 0, 0)`);
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, glowR, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
       ctx.fill();
     }
     requestAnimationFrame(draw);
@@ -1145,7 +1163,7 @@ self.onmessage = async function (event) {
     <!-- Left column: info, privacy, how-to, changelog -->
     <div class="panel-info">
       <div class="landing-badge">RXPFree /</div>
-      <h1 class="landing-title">🎄 Skip the paywall.<br>Forever Guides, free. 🎄</h1>
+      <h1 class="landing-title">🌋 Skip the paywall.<br>Forever Guides, free. 🔥</h1>
       <div class="landing-subtitle">WoW Forever Edition</div>
 
       <div class="landing-card">
@@ -1194,15 +1212,15 @@ self.onmessage = async function (event) {
     <!-- Right column: tool -->
     <div class="panel-tool">
       <div class="logo">
-        <h1><span class="emoji">🎅</span> Generate Your Guide <span class="emoji">🎅</span></h1>
+        <h1><span class="emoji">🔥</span> Generate Your Guide <span class="emoji">🔥</span></h1>
         <p>Paste into RXPGuides to unlock</p>
       </div>
 
-  <!-- Experimental: mode tabs -->
-  <div class="mode-tabs" role="tablist">
-    <div class="mode-tab active" id="tabGenerate" onclick="switchMode('generate')">🎁 Generate</div>
-    <div class="mode-tab" id="tabVerify" onclick="switchMode('verify')">🔍 Verify</div>
-  </div>
+      <!-- Experimental: mode tabs -->
+      <div class="mode-tabs" role="tablist">
+        <div class="mode-tab active" id="tabGenerate" onclick="switchMode('generate')">⚡ Generate</div>
+        <div class="mode-tab" id="tabVerify" onclick="switchMode('verify')">🔍 Verify</div>
+      </div>
 
   <!-- ===== GENERATE MODE (default) ===== -->
   <div id="pane-generate">
