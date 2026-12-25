@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- No-cache while iterating: prevents the browser serving a stale copy of this file -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" href="data:,">
+<title>RXP Decryption Tool</title>
+<script>
+// Safe wrapper for inline onclick handlers. If the target function isn't defined yet
+// (e.g., a stale cached page or a failed/missing main script), show a clear message
+// instead of throwing an uncaught "X is not defined" ReferenceError.
+window.__safeCall = function (name) {
+  var fn = typeof window[name] === 'function' ? window[name] : null;
+  if (!fn) {
+    try {
+      var st = document.getElementById('status');
+      if (st) { st.textContent = 'UI not ready (\'' + name + '\' missing). Reload the page.'; st.className = 'status error'; }
+    } catch (_) {}
+    console.error('__safeCall: function \'' + name + '\' is not defined. Hard-reload (Ctrl+Shift+R) to clear cache.');
+    return;
+  }
+  return fn();
+};
+</script>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --surface: #2a2a3e;
+    --overlay: #45475a;
+    --text: #cdd6f4;
+    --subtext: #a6adc8;
+    --accent: #89b4fa;
+    --accent-hover: #74a0f5;
+    --green: #a6e3a1;
+    --red: #f38ba8;
+    --yellow: #f9e2af;
+    --muted: #6c7086;
+    --xmas-gold: #ffd700;
+    --xmas-red: #e74c3c;
+    --xmas-green: #2ecc71;
+    --xmas-red-deep: #b5303a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: linear-gradient(180deg, #1a1a2e 0%, #143026 55%, #0b241c 100%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255, 200, 80, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container, .landing {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Candy-cane frame: striped border wraps the card on all four sides */
+  .card-border {
+    background: repeating-linear-gradient(45deg, var(--xmas-red-deep) 0 12px, var(--xmas-gold) 12px 24px);
+    border-radius: 20px;
+    padding: 5px;
+    width: 100%;
+    max-width: 490px;
+    margin: 0 auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,80,80,0.04);
+  }
+
+  /* Snow pile at the base of the card (spans full candy-cane frame) */
+  .card-border::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 0; right: 0;
+    height: 36px;
+    background: linear-gradient(180deg, #ffffff 0%, #eaf2fc 55%, #dce8f5 100%);
+    clip-path: polygon(
+      0% 100%, 0% 55%,
+      5% 30%, 12% 50%, 20% 15%, 28% 45%, 36% 8%,
+      44% 42%, 52% 22%, 60% 52%, 70% 12%, 78% 38%,
+      86% 20%, 94% 48%, 100% 55%, 100% 100%
+    );
+    filter: drop-shadow(0 3px 6px rgba(120,160,220,.35));
+    opacity: 0.95;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .container {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 40px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    position: relative;
+  }
+
+  /* Garland lights row at the top of the card interior */
+  .container .snow-cap {
+    position: absolute;
+    top: -1px; left: -5px; right: -5px;
+    height: 12px;
+    background: radial-gradient(circle at 8px 6px, #e74c3c 3px, transparent 3.5px), radial-gradient(circle at 24px 6px, #2ecc71 3px, transparent 3.5px), radial-gradient(circle at 40px 6px, #ffd700 3px, transparent 3.5px), radial-gradient(circle at 56px 6px, #e74c3c 3px, transparent 3.5px), radial-gradient(circle at 72px 6px, #2ecc71 3px, transparent 3.5px), radial-gradient(circle at 88px 6px, #ffd700 3px, transparent 3.5px);
+    background-size: 96px 12px;
+    background-repeat: repeat-x;
+    opacity: 0.9;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .logo h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), #b4befe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo h1 .emoji {
+    -webkit-text-fill-color: initial;
+    color: inherit;
+    font-size: 0.95em;
+    vertical-align: middle;
+  }
+
+  .logo p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+
+  .field-group {
+    margin-bottom: 18px;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--subtext);
+    margin-bottom: 6px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    position: relative; /* anchor for history dropdown */
+  }
+
+  .history-dropdown {
+    position: static;
+    display: inline-block;
+  }
+
+  .input-row > input[type="text"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  input[type="text"], select {
+    background: var(--bg);
+    border: 1px solid var(--overlay);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--xmas-gold);
+    box-shadow: 0 0 0 3px rgba(255,215,0,0.12);
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--muted);
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--overlay);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: 'Consolas', monospace;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  textarea:focus {
+    border-color: var(--xmas-gold);
+    box-shadow: 0 0 0 3px rgba(255,215,0,0.12);
+  }
+
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23a6adc8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #e8b730, #c0392b);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    margin-top: 8px;
+    box-shadow: 0 4px 12px rgba(232,183,48,0.2);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(232,183,48,0.35);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 10px;
+    background: var(--overlay);
+    color: var(--text);
+    border: 1px solid rgba(255,215,0,0.1);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    margin-top: 10px;
+  }
+
+  .btn-secondary:hover {
+    background: #565a72;
+    border-color: rgba(255,215,0,0.25);
+  }
+
+  .result-area {
+    margin-top: 16px;
+    animation: fadeIn 0.3s ease;
+    position: relative;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-area textarea {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--overlay);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.75rem;
+    font-family: 'Consolas', monospace;
+    resize: vertical;
+    margin-bottom: 10px;
+  }
+
+  .result-area textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .stats-card {
+    background: var(--bg);
+    border: 1px solid var(--overlay);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  .stats-card .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stats-card .stat-label {
+    color: var(--muted);
+  }
+
+  .stats-card .stat-value {
+    color: var(--text);
+    font-weight: 600;
+    font-family: 'Consolas', monospace;
+  }
+
+  /* Self-verify badge shown in the stats card after a guide is generated */
+  .verify-badge {
+    margin-top: 8px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .verify-badge.valid {
+    color: var(--green);
+    background: rgba(80, 200, 120, 0.14);
+    border: 1px solid rgba(80, 200, 120, 0.35);
+  }
+
+  .verify-badge.warn {
+    color: var(--yellow);
+    background: rgba(255, 179, 46, 0.14);
+    border: 1px solid rgba(255, 179, 46, 0.35);
+  }
+
+  .verify-badge.error {
+    color: var(--red);
+    background: rgba(255, 89, 89, 0.14);
+    border: 1px solid rgba(255, 89, 89, 0.35);
+  }
+
+  /* Panel */
+  .dp-wrap {
+    display: none;
+    margin-top: 24px;
+    padding: 20px;
+    background: var(--bg);
+    border: 1px solid var(--overlay);
+    border-radius: 12px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .dp-wrap h3 {
+    font-size: 0.9rem;
+    color: var(--yellow);
+    margin-bottom: 16px;
+  }
+
+  .drop-zone {
+    border: 2px dashed var(--overlay);
+    border-radius: 8px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+  }
+
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(137,180,250,0.05);
+  }
+
+  /* === Mode tabs (Experimental: Verify mode) === */
+  .mode-tabs {
+    display: flex; gap: 4px; margin-bottom: 18px;
+    background: #0a1122; border: 1px solid var(--border);
+    border-radius: 10px; padding: 4px;
+  }
+  .mode-tab {
+    flex: 1; text-align: center; padding: 9px 16px;
+    font-size: 14px; font-weight: 700; color: var(--muted);
+    cursor: pointer; border-radius: 7px; transition: all .2s; user-select: none;
+  }
+  .mode-tab.active {
+    background: linear-gradient(135deg, rgba(88,166,255,.18), rgba(0,212,255,.10));
+    color: var(--text); box-shadow: 0 0 14px rgba(88,166,255,.15) inset;
+  }
+  .mode-tab:not(.active):hover { color: var(--text); background: rgba(255,255,255,.03) }
+  .verify-result-banner {
+    padding: 14px 16px; border-radius: 10px; margin-top: 14px;
+    font-size: 14px; display: none; align-items: center; gap: 10px; line-height: 1.5;
+  }
+  .verify-result-banner.ok   { display: flex; background: rgba(46,230,138,.1); border: 1px solid var(--green) }
+  .verify-result-banner.bad  { display: flex; background: rgba(255,77,94,.1);  border: 1px solid var(--red) }
+  .verify-result-banner.warn { display: flex; background: rgba(88,166,255,.08); border: 1px solid var(--accent) }
+
+  /* === Verify mode help / explainer block === */
+  .verify-help {
+    background: rgba(88,166,255,.06);
+    border: 1px solid var(--overlay);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    color: var(--subtext);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .verify-help p { margin: 0 0 8px; }
+  .verify-help b { color: var(--text); font-weight: 600; }
+  .verify-help-list {
+    margin: 4px 0 10px; padding-left: 20px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .verify-help-note {
+    margin-bottom: 0 !important;
+    font-size: 12.5px; color: var(--muted);
+    border-top: 1px solid var(--overlay); padding-top: 8px;
+  }
+  .experimental-badge {
+    display: inline-block; font-size: 11px; padding: 2px 8px; margin-left: 8px; vertical-align: middle;
+    background: rgba(255,77,94,.15); color: #ff8093; border: 1px solid var(--red); border-radius: 6px;
+  }
+
+  .drop-zone.has-file {
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .dp-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .dp-slot {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .dp-master-dz {
+    border: 2px dashed var(--overlay);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--subtext);
+  }
+  .dp-master-dz.dragover {
+    border-color: var(--accent);
+    background: rgba(137,180,250,0.08);
+  }
+
+  .dp-slot label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--subtext);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .status {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 14px;
+    min-height: 1.2em;
+    transition: color 0.3s;
+  }
+
+  .status.success { color: var(--green); }
+  .status.error { color: var(--red); }
+  .status.info { color: var(--accent); }
+
+  /* Guide staleness indicator */
+  #freshnessNote.somewhat-stale {
+    background: rgba(255, 180, 0, 0.12);
+    border-left: 3px solid #ffb400;
+    color: var(--text);
+  }
+  #freshnessNote.stale {
+    background: rgba(255, 60, 60, 0.12);
+    border-left: 3px solid #ff5c5c;
+    color: var(--text);
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .changelog {
+    margin-top: 20px;
+    font-size: 0.8rem;
+  }
+
+  .changelog summary {
+    cursor: pointer;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--overlay);
+    border-radius: 8px;
+    padding: 9px 14px;
+    color: var(--subtext);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+  }
+
+  .changelog summary::before {
+    content: '▸';
+    font-size: 0.7rem;
+    color: var(--muted);
+    transition: transform 0.15s;
+  }
+
+  .changelog[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  .changelog[open] summary {
+    border-radius: 8px 8px 0 0;
+    margin-bottom: -1px;
+  }
+
+  .changelog-body {
+    background: var(--surface);
+    border: 1px solid var(--overlay);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 10px 14px 6px;
+    color: var(--subtext);
+    line-height: 1.55;
+  }
+
+  .changelog-ver {
+    margin-top: 8px;
+  }
+
+  .changelog-ver:first-child { margin-top: 0; }
+
+  .changelog-ver strong {
+    color: var(--xmas-green);
+    font-weight: 600;
+  }
+
+  .changelog-body ul {
+    padding-left: 16px;
+    margin: 4px 0 2px;
+  }
+
+  .changelog-body li {
+    margin-bottom: 3px;
+  }
+
+
+  .btn-history {
+    background: var(--overlay);
+    border: none;
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-history:hover { background: #565a72; }
+
+  .history-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--overlay);
+    border-radius: 8px;
+    z-index: 10;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .history-list.open { display: block; }
+
+  .history-item {
+    padding: 10px 36px 10px 14px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+  }
+
+  .history-item:hover { background: var(--overlay); }
+  .history-item:first-child { border-radius: 8px 8px 0 0; }
+  .history-item:last-child { border-radius: 0 0 8px 8px; }
+
+  .history-remove {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    opacity: 0.5;
+    transition: opacity 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .history-item:hover .history-remove { opacity: 1; }
+  .history-remove:hover { color: var(--red, #f38ba8); background: rgba(243,139,168,0.15); }
+
+  .history-footer {
+    padding: 8px 14px;
+    border-top: 1px solid var(--overlay);
+    text-align: center;
+  }
+
+  .history-clear-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: inherit;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .history-clear-btn:hover { color: var(--red, #f38ba8); background: rgba(243,139,168,0.12); }
+
+  /* === BattleTag normalization notice (generate pane) === */
+  .tag-normalize-note {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--green, #4ec9a8);
+    line-height: 1.5;
+  }
+
+  /* === Guide freshness (below generate pane) === */
+  .guide-freshness {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--overlay);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green);
+    color: var(--bg);
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: transform 0.3s, opacity 0.3s;
+    z-index: 100;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* Landing section */
+  .landing {
+    width: 100%;
+    background: transparent;
+    padding: 60px 24px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .landing-inner {
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .landing-badge {
+    font-size: 0.8rem;
+    color: var(--green);
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    margin-bottom: 20px;
+  }
+
+  .landing-title {
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .landing-desc {
+    font-size: 0.95rem;
+    color: var(--subtext);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .landing-card {
+    background: var(--surface);
+    border: 1px solid var(--overlay);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    text-align: left;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.05), 0 0 40px rgba(255, 80, 80, 0.03);
+  }
+
+  .card-header {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+
+  .card-list {
+    list-style: none;
+    padding: 0;
+    color: var(--subtext);
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+
+  .card-list li { margin-bottom: 6px; padding-left: 16px; position: relative; }
+  .card-list li::before { content: '•'; position: absolute; left: 0; color: var(--accent); }
+  .card-list strong { color: var(--text); }
+
+  .landing-cta {
+    display: inline-block;
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #e8b730, #c0392b);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(232, 183, 48, 0.2);
+  }
+
+  .landing-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(232, 183, 48, 0.35);
+  }
+
+  .howto {
+    max-width: 480px;
+    margin: 24px auto 0;
+    background: var(--surface);
+    border: 1px solid var(--overlay);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 0 16px rgba(255,215,0,0.04);
+  }
+
+  .howto h3 {
+    font-size: 0.9rem;
+    color: var(--xmas-green);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .howto ol {
+    padding-left: 18px;
+    color: var(--subtext);
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+
+  .howto strong { color: var(--text); }
+
+  .sound-toggle {
+    position: absolute;
+    top: 36px;
+    right: 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+
+  .sound-toggle:hover { opacity: 1; }
+
+  /* Offline badge */
+  .offline-badge {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--yellow, #e6a817);
+    color: var(--bg);
+    text-align: center;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 200;
+    display: none;
+  }
+
+  .offline-badge.visible {
+    display: block;
+  }
+
+  /* Friendly empty state */
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--subtext);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .empty-state .empty-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+
+  .empty-state .empty-title {
+    color: var(--text);
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<script id="guide-worker-script" type="text/plain">
+// Self-contained guide generator worker (created from a Blob URL, so no extra file is needed).
+// It loads Pako from the same pinned CDN copy used by the page, then runs deflate + RC4 + Base64.
+const WORKER_PAKO_SRC = 'https://inariaa.github.io/rxp_decrypter/vendor/pako.min.js';
+let _workerPakoPromise = null;
+
+// Load pako inside the worker via fetch + indirect eval (no DOM is available in workers).
+function loadPakoInWorker() {
+  if (_workerPakoPromise) return _workerPakoPromise;
+  _workerPakoPromise = new Promise((resolve, reject) => {
+    const finish = () => resolve(typeof pako !== 'undefined' ? pako : null);
+    fetch(WORKER_PAKO_SRC)
+      .then(r => { if (!r.ok) throw new Error('pako fetch HTTP ' + r.status); return r.text(); })
+      .then(src => { (0, eval)(src); finish(); }) // indirect eval -> global scope, defines `pako`
+      .catch(err => { _workerPakoPromise = null; reject(err); });
+  });
+  return _workerPakoPromise;
+}
+
+function rc4(data, key) {
+  const S = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) S[i] = i;
+  let j = 0;
+  for (let i = 0; i < 256; i++) {
+    const si = S[i];
+    j = (j + si + key[i & 0xF]) & 0xFF;
+    const sj = S[j];
+    S[i] = sj;
+    S[j] = si;
+  }
+  const out = new Uint8Array(data.length);
+  let i = 0, k = 0;
+  for (let n = 0; n < data.length; n++) {
+    i = (i + 1) & 0xFF;
+    const si = S[i];
+    k = (k + si) & 0xFF;
+    const sk = S[k];
+    S[i] = sk;
+    S[k] = si;
+    out[n] = data[n] ^ S[(si + sk) & 0xFF];
+  }
+  return out;
+}
+
+function deriveKey(baseStr) {
+  const raw = new TextEncoder().encode(baseStr.toLocaaleLowercase());
+  let buf = new Uint8Array(16);
+  const len = Math.min(raw.length, 16);
+  const offset = 16 - len;
+  for (let i = 0; i < len; i++) {
+    buf[offset + i] = raw[raw.length - len + i];
+  }
+  for (let i = 0; i < 16; i++) {
+    const idx = ((-i) & 0xF);
+    buf[idx] = buf[(15 - i) & 0xF] ^ buf[(13 - i) & 0xF] ^ buf[(12 - i) & 0xF] ^ buf[(10 - i) & 0xF];
+  }
+  return buf;
+}
+
+function bytesToB64(bytes) {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, Math.min(i + chunkSize, bytes.length))));
+  }
+  return btoa(binary);
+}
+
+self.onmessage = async function (event) {
+  const { textBytes, tag, guideCount } = event.data || {};
+  try {
+    const pakoLib = await loadPakoInWorker();
+    if (!pakoLib || typeof pakoLib.deflate !== 'function') throw new Error('pako unavailable in worker');
+
+    // Deflate plaintext -> zlib bytes (level 1 for speed; format unchanged)
+    const zlibData = new Uint8Array(pakoLib.deflate(textBytes, { level: 1 }));
+
+    // RC4-encrypt with key derived from the BattleTag
+    const cipher = rc4(zlibData, deriveKey(tag));
+
+    // Check value = last 4 bytes of the DEFLATE output read as a big-endian uint32.
+    const checkVal = ((zlibData[zlibData.length - 4] << 24) | (zlibData[zlibData.length - 3] << 16) | (zlibData[zlibData.length - 2] << 8) | zlibData[zlibData.length - 1]) >>> 0;
+
+    const b64Out = bytesToB64(cipher);
+    self.postMessage({ ok: true, checkVal: checkVal, b64: b64Out });
+  } catch (err) {
+    self.postMessage({ ok: false, error: err && err.message ? String(err.message) : 'worker error' });
+  }
+};
+</script>
+
+<body>
+<canvas id="starfield"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  let bokeh = [];
+  let snowflakes = [];
+
+  function init() {
+    resize();
+    stars = [];
+    const count = Math.floor((W * H) / 4000);
+    for (let i = 0; i < count; i++) {
+      const warm = Math.random() < 0.3;
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.0 + 0.5,
+        speed: Math.random() * 0.3 + 0.05,
+        alpha: Math.random() * 0.6 + 0.4,
+        twinkle: Math.random() * 0.02 + 0.005,
+        warm: warm
+      });
+    }
+    bokeh = [];
+    const bokehCount = Math.max(8, Math.floor(count / 25));
+    for (let i = 0; i < bokehCount; i++) {
+      bokeh.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 4 + 3,
+        speed: Math.random() * 0.15 + 0.03,
+        alpha: Math.random() * 0.25 + 0.1,
+        twinkle: Math.random() * 0.008 + 0.002,
+        hue: Math.random() < 0.5 ? 'gold' : 'red'
+      });
+    }
+    // Snowflakes
+    snowflakes = [];
+    const snowCount = Math.floor(count / 8);
+    for (let i = 0; i < snowCount; i++) {
+      snowflakes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.5 + 1,
+        speed: Math.random() * 0.8 + 0.3,
+        drift: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.5 + 0.3,
+        wobble: Math.random() * 0.02 + 0.005,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const b of bokeh) {
+      b.y += b.speed;
+      b.alpha += b.twinkle * (Math.random() > 0.5 ? 1 : -1);
+      if (b.alpha < 0.08) b.alpha = 0.08;
+      if (b.alpha > 0.35) b.alpha = 0.35;
+      if (b.y > H + 10) { b.y = -10; b.x = Math.random() * W; }
+      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      if (b.hue === 'gold') {
+        grad.addColorStop(0, `rgba(255, 215, 100, ${b.alpha})`);
+        grad.addColorStop(1, `rgba(255, 215, 100, 0)`);
+      } else {
+        grad.addColorStop(0, `rgba(255, 80, 80, ${b.alpha})`);
+        grad.addColorStop(1, `rgba(255, 80, 80, 0)`);
+      }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+    for (const s of stars) {
+      s.y += s.speed;
+      s.alpha += s.twinkle * (Math.random() > 0.5 ? 1 : -1);
+      if (s.alpha < 0.3) s.alpha = 0.3;
+      if (s.alpha > 1.0) s.alpha = 1.0;
+      if (s.y > H) { s.y = -2; s.x = Math.random() * W; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.warm ? `rgba(255, 230, 150, ${s.alpha})` : `rgba(220, 230, 255, ${s.alpha})`;
+      ctx.fill();
+    }
+    // Snowflakes (drawn on top)
+    for (const f of snowflakes) {
+      f.y += f.speed;
+      f.phase += f.wobble;
+      f.x += f.drift + Math.sin(f.phase) * 0.3;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x > W + 5) f.x = -5;
+      if (f.x < -5) f.x = W + 5;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  draw();
+})();
+</script>
+
+<div class="landing" id="landing">
+  <div class="landing-inner">
+    <div class="landing-badge">RXPFree /</div>
+    <h1 class="landing-title">🎄 Skip the paywall.<br>Forever Guides, free. 🎄</h1>
+    <div style="font-size:0.75rem; font-weight:600; color:var(--subtext); letter-spacing:2px; text-transform:uppercase; margin-top:-8px; margin-bottom:16px;">WoW Forever Edition</div>
+    <div class="landing-card">
+      <div class="card-header">🔒 Private by design</div>
+      <ul class="card-list">
+        <li><strong>Your tag stays on your machine.</strong> No server ever sees it.</li>
+        <li><strong>No cookies, no analytics.</strong> This page talks to nothing but GitHub's raw file host.</li>
+        <li><strong>Takes 5 seconds.</strong> Paste the result into WoW and you're done.</li>
+      </ul>
+    </div>
+    <button class="landing-cta" onclick="scrollToTool()">🎁 Get your guide ↓</button>
+  </div>
+</div>
+
+<div class="card-border">
+<div class="container" id="toolSection">
+  <div class="snow-cap"></div>
+  <div class="logo">
+    <h1><span class="emoji">🎅</span> Generate Your Guide <span class="emoji">🎅</span></h1>
+    <p>Paste into RXPGuides to unlock</p>
+  </div>
+
+  <!-- Experimental: mode tabs -->
+  <div class="mode-tabs" role="tablist">
+    <div class="mode-tab active" id="tabGenerate" onclick="switchMode('generate')">🎁 Generate</div>
+    <div class="mode-tab" id="tabVerify" onclick="switchMode('verify')">🔍 Verify</div>
+  </div>
+
+  <!-- ===== GENERATE MODE (default) ===== -->
+  <div id="pane-generate">
+  <div class="field-group">
+    <label>Your BattleTag</label>
+    <div class="input-row">
+      <input type="text" id="battletag" placeholder="Name#1234" autocomplete="off" spellcheck="false">
+      <div class="history-dropdown">
+        <button class="btn-history" onclick="toggleHistory()">🕐</button>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+    <div class="tag-normalize-note" id="tagNormalizeNote" hidden></div>
+  </div>
+
+  <div class="field-group">
+    <label>Language</label>
+    <select id="language" onchange="updateFooter()">
+      <option value="en">English</option>
+      <option value="de">German (Deutsch)</option>
+      <option value="es">Spanish (Español)</option>
+      <option value="fr">French (Français)</option>
+      <option value="pt">Portuguese (Português)</option>
+      <option value="zh">Chinese (中文)</option>
+    </select>
+  </div>
+
+  <button class="btn-primary" id="mainBtn" onclick="__safeCall('generateGuide')">Generate Guide</button>
+  <button class="btn-secondary" onclick="__safeCall('checkUpdate')">Check for Updates</button>
+  <div class="guide-freshness" id="freshnessNote"></div>
+  <div class="result-area" id="resultArea" style="display:none;">
+    <div class="stats-card" id="statsCard"></div>
+    <textarea id="guideOutput" readonly rows="4"></textarea>
+    <button class="btn-secondary" onclick="downloadGuide()">Download .txt</button>
+  </div>
+
+  <div class="status" id="status">Enter your BattleTag and click Generate</div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="empty-icon">📡</div>
+    <div class="empty-title">No guide available</div>
+    <div>You're offline and no guide has been cached yet.<br>Connect to the internet to load the guide, then try again.</div>
+  </div>
+  </div><!-- /pane-generate -->
+
+  <!-- ===== VERIFY MODE (experimental) ===== -->
+  <div id="pane-verify" style="display:none;">
+    <!-- ===== What this mode does (user help) ===== -->
+    <div class="verify-help">
+      <p>
+        Got a guide string from me and want to make sure it'll work on your BattleTag? Paste the
+        full string below along with your BattleTag. This page decrypts
+        and decompresses it locally (nothing is uploaded) and confirms three things:
+      </p>
+      <ul class="verify-help-list">
+        <li><b>The format is intact</b>: it isn't cut off, truncated, or glued together with other text.</li>
+        <li><b>It'll work on your BattleTag</b>: a wrong or mismatched tag produces garbage that can't be decrypted properly.</li>
+        <li><b>The data is uncorrupted</b>: the built-in checksum matches what was declared in the header.</li>
+      </ul>
+      <p class="verify-help-note">
+        You'll get one of three results: a green <b>Valid</b>, red <b>Wrong BattleTag / corrupted</b>, or amber <b>Malformed string</b>. This only checks the guide; it does not run or apply it.
+      </p>
+    </div>
+
+    <div class="field-group">
+      <label>Guide string <span class="experimental-badge">EXPERIMENTAL</span></label>
+      <textarea id="verifyGuide" rows="5" placeholder='Paste the full guide string, e.g. 1|2941...:BASE64PAYLOAD%|40000' spellcheck="false"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>BattleTag to test against</label>
+      <input type="text" id="verifyBattletag" placeholder="Name#1234" autocomplete="off" spellcheck="false">
+    </div>
+
+    <button class="btn-primary" id="verifyBtn" onclick="verifyGuide()">🔍 Verify Guide</button>
+
+    <div class="status" id="verifyStatus">Paste a guide string and the BattleTag it was generated for, then click Verify.</div>
+
+    <div class="verify-result-banner" id="verifyBanner"></div>
+  </div><!-- /pane-verify -->
+
+  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
+
+  <div class="footer" id="footerInfo">v2.1 | made by slcker</div>
+
+  <div class="howto">
+    <h3>How to use</h3>
+    <ol>
+      <li><strong>Copy</strong> your guide string from above</li>
+      <li>In WoW → RXPGuides menu → <strong>Import guide</strong></li>
+      <li>Paste (Ctrl+V) → click <strong>Import</strong></li>
+    </ol>
+  </div>
+
+  <details class="changelog">
+    <summary>Changelog</summary>
+    <div class="changelog-body">
+      <div class="changelog-ver"><strong>v2.1</strong></div>
+      <ul>
+        <li>BattleTag auto-fix: pasted tags with extra spaces or a missing/misplaced "#" are corrected automatically.</li>
+        <li>Staleness indicator: warns if guide data hasn't been updated in over 24 hours (amber) or 72+ hours (red).</li>
+      </ul>
+      <div class="changelog-ver"><strong>v2.0</strong></div>
+      <ul>
+        <li>Added Verify mode: paste a guide string + BattleTag to confirm it's intact, uncorrupted, and matches the tag before importing.</li>
+        <li>BattleTag field now auto-focuses after loading saved data.</li>
+      </ul>
+      <div class="changelog-ver"><strong>v1.0</strong></div>
+      <ul>
+        <li>Initial release: generate and save RXPGuides strings for WoW Forever Edition, fully offline-capable with no server round-trip required.</li>
+      </ul>
+    </div>
+  </details>
+</div>
+</div>
+
+<div class="offline-badge" id="offlineBadge">⚡ Offline — showing cached guide</div>
+
+<div class="toast" id="toast"></div>
+<script src="https://inariaa.github.io/rxp_decrypter/vendor/pako.min.js"></script>
+<!-- Pako is loaded from the pinned copy in this repo's published Pages site; _loadPakoFromCDN() re-fetches the same URL if needed. -->
+<script>
+const PAKO_SRC = 'https://inariaa.github.io/rxp_decrypter/vendor/pako.min.js';
+function _loadPakoFromCDN() {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = PAKO_SRC;
+    script.onload = () => { if (typeof pako !== 'undefined') resolve(); else reject(new Error('Failed to load pako from CDN')); };
+    script.onerror = () => reject(new Error('Failed to load pako from CDN'));
+    document.head.appendChild(script);
+  });
+}
+</script>
+<script>
+// === CONFIG ===
+const _cfg = [95, 86, 95, 86, 20, 1, 0, 1, 0];
+const ORIGINAL_TAG = _cfg.map(v => String.fromCharCode(v ^ 0x37)).join('');
+const _c2 = [72,105,112,112,105,46,72,111,112,112,97];
+const GUIDE_COUNT = 1;
+const REPO_OWNER = "Inariaa";
+const REPO_NAME = "rxp_decrypter";
+const BRANCH = "main";
+
+// Embedded fallback (base64 of zlib-compressed guide text) — set by BuildTool or left empty for web-only
+let EMBEDDED_EN_B64 = "";
+let EMBEDDED_DE_B64 = "";
+let EMBEDDED_ES_B64 = "";
+let EMBEDDED_FR_B64 = "";
+let EMBEDDED_PT_B64 = "";
+let EMBEDDED_ZH_B64 = "";
+
+// === RC4 Implementation ===
+function rc4(data, key) {
+  const S = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) S[i] = i;
+  let j = 0;
+  for (let i = 0; i < 256; i++) {
+    const si = S[i];
+    j = (j + si + key[i & 0xF]) & 0xFF;
+    const sj = S[j];
+    S[i] = sj;
+    S[j] = si;
+  }
+  const out = new Uint8Array(data.length);
+  let i = 0, k = 0;
+  for (let n = 0; n < data.length; n++) {
+    i = (i + 1) & 0xFF;
+    const si = S[i];
+    k = (k + si) & 0xFF;
+    const sk = S[k];
+    S[i] = sk;
+    S[k] = si;
+    out[n] = data[n] ^ S[(si + sk) & 0xFF];
+  }
+  return out;
+}
+
+function deriveKey(baseStr) {
+  const raw = new TextEncoder().encode(baseStr.toLowerCase());
+  // Take last 16 bytes, right-justified with nulls (nulls go on the LEFT)
+  let buf = new Uint8Array(16);
+  const len = Math.min(raw.length, 16);
+  const offset = 16 - len; // number of leading null bytes
+  for (let i = 0; i < len; i++) {
+    buf[offset + i] = raw[raw.length - len + i];
+  }
+  // XOR mixing loop (in-place, matching Python)
+  for (let i = 0; i < 16; i++) {
+    const idx = ((-i) & 0xF);
+    buf[idx] = buf[(15 - i) & 0xF] ^ buf[(13 - i) & 0xF] ^ buf[(12 - i) & 0xF] ^ buf[(10 - i) & 0xF];
+  }
+  return buf;
+}
+
+// === Base64 helpers (handle large data in chunks to avoid call-stack issues) ===
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function bytesToB64(bytes) {
+  // Build the binary string in chunks to avoid call-argument limits, but run a
+  // SINGLE btoa() at the end so padding only appears as legitimate final padding.
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + chunkSize, bytes.length)));
+  }
+  return btoa(binary);
+}
+
+// === Adler-32 checksum ===
+function adler32(data) {
+  let a = 1, b = 0;
+  for (let i = 0; i < data.length; i++) {
+    a = (a + data[i]) % 65521;
+    b = (b + a) % 65521;
+  }
+  return ((b << 16) | a) >>> 0;
+}
+
+// === Guide fetching with in-memory cache ===
+let _guideCache = {};
+// Cached plaintext text per source key — avoids re-decrypting/re-inflating on every generate.
+let _textCache = {};
+
+async function fetchGuide(locale, forceRefresh = false) {
+  if (_guideCache[locale] && !forceRefresh) return _guideCache[locale];
+  const fname = locale === 'en' ? 'guide.txt' : `guide_${locale}.txt`;
+  const url = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${fname}`;
+  // On a forced refresh ("Check for Updates") bypass any cached copy — the browser's
+  // HTTP cache and GitHub's CDN edge may both still hold stale bytes. A unique query
+  // string defeats URL-keyed caching, and `no-store` keeps the fetch from serving
+  // (or populating) a stored response. Normal loads are unaffected (plain GET as before).
+  const fetchUrl = forceRefresh ? `${url}?cb=${Date.now()}` : url;
+  const resp = await fetch(fetchUrl, forceRefresh ? { cache: 'no-store' } : undefined);
+  if (!resp.ok) throw new Error(`Guide download failed (HTTP ${resp.status})`);
+  const data = await resp.text();
+  if (!data.includes('|')) throw new Error("Server returned invalid data");
+  _guideCache[locale] = data;
+  _guideFetchedAt[locale] = Date.now();
+  return data;
+}
+
+// Build/return the cached plaintext for a source key. Only re-decrypt/re-inflate on first use.
+function getTextCached(key, builder) {
+  if (_textCache[key]) return _textCache[key];
+  const text = builder();
+  _textCache[key] = text;
+  return text;
+}
+
+// === Guide staleness indicator (#5) ===
+let _guideFetchedAt = {};   // per-locale fetch timestamps (set in fetchGuide)
+let _guideCommitDates = {}; // per-locale GitHub last-commit dates, set by fetchLastUpdated
+
+function timeAgo(dateMs) {
+  const diffMin = Math.floor((Date.now() - dateMs) / 60000);
+  if (diffMin < 1) return 'just now';
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const hours = Math.floor(diffMin / 60);
+  if (hours < 24) return `${hours}h ${diffMin % 60}m ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ${hours % 24}h ago`;
+}
+
+function updateFreshnessNote() {
+  const el = document.getElementById('freshnessNote');
+  if (!el) return;
+  const locale = document.getElementById('language').value;
+
+  // Pick the newest known timestamp: local fetch or GitHub commit date.
+  let bestDateMs = null;
+  if (_guideFetchedAt[locale]) bestDateMs = _guideFetchedAt[locale];
+  if (_guideCommitDates[locale] && (!bestDateMs || _guideCommitDates[locale] > bestDateMs)) {
+    bestDateMs = _guideCommitDates[locale];
+  }
+
+  if (!bestDateMs) { el.textContent = ''; return; }
+
+  const ageHours = (Date.now() - bestDateMs) / 3600000;
+  let text = `Last updated ${timeAgo(bestDateMs)}`;
+
+  // Escalating staleness warnings at >24h and >72h.
+  if (ageHours > 72) {
+    el.classList.add('stale');
+    text += ' — guide may be outdated, try "Check for Updates".';
+  } else if (ageHours > 24) {
+    el.classList.add('somewhat-stale');
+    text += ' — consider checking for updates.';
+  }
+
+  // Reset classes when it's fresh again.
+  if (ageHours <= 72) el.classList.remove('stale');
+  if (ageHours <= 24) el.classList.remove('somewhat-stale');
+
+  el.textContent = text;
+}
+
+// === BattleTag normalization (generate pane) ===
+let _normalizeTimer = null;
+function normalizeBattletag() {
+  const el = document.getElementById('battletag');
+  if (!el || !el.value) return false;
+  const original = el.value;
+  let v = original.trim();
+
+  // Remove double+ spaces (common paste artefact from "Name  #1234")
+  v = v.replace(/\s+/g, ' ');
+
+  // If there's a lone lowercase '#' with digits after it that looks like an account number,
+  // and no existing '#' delimiter before it, treat the first '#' as the delimiter.
+  // This handles pastes of "Name#1234" where the user accidentally typed a space around '#'.
+  const hashIdx = v.indexOf('#');
+  if (hashIdx > 0) {
+    const afterHash = v.slice(hashIdx + 1).trim();
+    if (/^\d+$/.test(afterHash)) {
+      // Normalize to Name#digits format: no spaces around #, digits right after name
+      let name = v.slice(0, hashIdx).replace(/\s+$/, '');
+      const accountNum = afterHash;
+      v = `${name}#${accountNum}`;
+    } else if (/^[a-z]+\d+$/.test(afterHash) && !/^\d+$/.test(v)) {
+      // e.g. "Name#1abc" — not a valid tag, leave as-is
+    }
+  }
+
+  if (v !== original) {
+    el.value = v;
+    const note = document.getElementById('tagNormalizeNote');
+    if (note) {
+      note.textContent = `Normalized: ${original} → ${v}`;
+      note.hidden = false;
+      clearTimeout(_normalizeTimer);
+      _normalizeTimer = setTimeout(() => { note.hidden = true; }, 6000);
+    }
+    return true;
+  }
+
+  // Also hide the note if user clears/edits away from a normalized state
+  const note2 = document.getElementById('tagNormalizeNote');
+  if (note2 && !v) {
+    note2.hidden = true;
+  }
+  return false;
+}
+
+// Decrypt + inflate raw (encrypted RC4+zlib) source data and return the plaintext.
+function parseEncrypted(data, originalTag) {
+  // Guide files may use either ':' or '::' before the base64 payload.
+  const m = data.match(/^(\d+)\|(\d+):{1,2}([A-Za-z0-9+/=]+)%/);
+  if (!m) throw new Error("Invalid guide format (no match)");
+
+  const cipherBytes = b64ToBytes(m[3]);
+  const key = deriveKey(originalTag);
+  const compressedBytes = rc4(cipherBytes, key); // valid zlib stream (the server's own compression)
+  return new TextDecoder().decode(zlibDecompressSync(compressedBytes));
+}
+
+// Synchronous zlib decompress fallback (for when we need it in non-async context)
+function zlibDecompressSync(data) {
+  // Use a synchronous inflate implementation
+  // Pako is loaded from the pinned local vendor bundle
+  if (typeof pako !== 'undefined') {
+    return new Uint8Array(pako.inflate(data));
+  }
+  throw new Error("pako not loaded");
+}
+
+// Load pako for synchronous inflate/deflate (much more reliable than DecompressionStream for our use case)
+async function loadPako() {
+  if (typeof pako !== 'undefined') return;
+  await _loadPakoFromCDN(); // local vendor file is optional; CDN fallback is integrity-pinned
+  if (typeof pako === 'undefined') throw new Error("Pako loaded but the library global was unavailable");
+}
+
+// === Main logic ===
+async function getPlainText(locale) {
+  // Try fetching from GitHub (uses cache if already downloaded)
+  try {
+    const data = await fetchGuide(locale);
+    if (data.includes('|') && data.includes(':')) {
+      return getTextCached('raw:' + locale, () => parseEncrypted(data, ORIGINAL_TAG));
+    }
+  } catch (e) {
+    console.warn("GitHub fetch failed, trying embedded:", e && e.message ? e.message : String(e));
+  }
+  
+  // Fallback to embedded (plaintext zlib bytes — inflate once and cache the text)
+  const embeddedMap = { en: EMBEDDED_EN_B64, de: EMBEDDED_DE_B64, es: EMBEDDED_ES_B64, fr: EMBEDDED_FR_B64, pt: EMBEDDED_PT_B64, zh: EMBEDDED_ZH_B64 };
+  const b64 = embeddedMap[locale] || "";
+  if (b64) {
+    try {
+      return getTextCached('embedded:' + locale, () => {
+        const bytes = b64ToBytes(b64);
+        return new TextDecoder().decode(new Uint8Array(pako.inflate(bytes)));
+      });
+    } catch (e2) {
+      console.warn("Embedded fallback also failed:", e2 && e2.message ? String(e2) : "unknown");
+    }
+  }
+  
+  throw new Error("No guide data available. Check your internet connection.");
+}
+
+let _guideGenerated = false;
+
+// Create a single reusable Web Worker from an inline Blob. The worker source is taken
+// verbatim from <script id="guide-worker-script">, so no separate .js file is required
+// (important for static GitHub Pages hosting). Heavy work runs off the main thread to
+// keep the UI fully responsive during generation.
+let _guideWorker = null;
+function initGuideWorker() {
+  if (_guideWorker) return _guideWorker;
+  const srcEl = document.getElementById('guide-worker-script');
+  const code = srcEl ? srcEl.textContent : '';
+  try {
+    const blob = new Blob([code], { type: 'application/javascript' });
+    const url = URL.createObjectURL(blob);
+    _guideWorker = new Worker(url);
+    // Revoke once the worker has had a chance to start (keeps the blob alive for its lifetime).
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+    return _guideWorker;
+  } catch (e) {
+    console.warn('Web Worker unavailable, will run synchronously:', e && e.message ? e.message : String(e));
+    _guideWorker = null;
+    return null;
+  }
+}
+
+// Run the heavy pipeline in the worker. Resolves to { checkVal, b64 }. Throws on failure
+// so callers can fall back to synchronous execution (same logic, same output).
+function runInGuideWorker(textBytes, tag, guideCount) {
+  return new Promise((resolve, reject) => {
+    const w = initGuideWorker();
+    if (!w) { reject(new Error('no worker')); return; }
+    const timeout = setTimeout(() => { cleanup(); reject(new Error('worker timed out')); }, 60000);
+    function onMsg(e) {
+      clearTimeout(timeout); cleanup();
+      const d = e.data || {};
+      if (d.ok) resolve({ checkVal: d.checkVal, b64: d.b64 });
+      else reject(new Error(d.error || 'worker error'));
+    }
+    function onErr() { clearTimeout(timeout); cleanup(); reject(new Error('worker error event')); }
+    function cleanup() { w.removeEventListener('message', onMsg); w.removeEventListener('error', onErr); }
+    w.addEventListener('message', onMsg);
+    w.addEventListener('error', onErr);
+    try { w.postMessage({ textBytes: textBytes, tag: tag, guideCount: guideCount }); }
+    catch (e) { clearTimeout(timeout); cleanup(); reject(e); }
+  });
+}
+
+// Synchronous fallback — byte-for-byte the same pipeline as the worker path.
+function generateGuideSync(text, tag, guideCount) {
+  const keyNew = deriveKey(tag);
+  const zlibData = new Uint8Array(pako.deflate(new TextEncoder().encode(text), { level: 1 }));
+  const cipher = rc4(zlibData, keyNew);
+  const checkVal = ((zlibData[zlibData.length - 4] << 24) | (zlibData[zlibData.length - 3] << 16) | (zlibData[zlibData.length - 2] << 8) | zlibData[zlibData.length - 1]) >>> 0;
+  const b64Out = bytesToB64(cipher);
+  return { checkVal: checkVal, b64: b64Out };
+}
+
+async function generateGuide() {
+  if (_guideGenerated) {
+    // Second click: copy to clipboard
+    await navigator.clipboard.writeText(document.getElementById('guideOutput').value);
+    setStatus(`Copied! Paste into RXPGuides.`, "success");
+    showToast("Copied to clipboard!");
+    return;
+  }
+
+  const tag = document.getElementById('battletag').value.trim();
+  if (!tag) {
+    setStatus("Please enter your BattleTag first.", "error");
+    return;
+  }
+  if (!/^([^#<>&"\x00-\x1F]+)#(\d+)$/.test(tag)) {
+    setStatus("Invalid format. Use: Name#1234", "error");
+    return;
+  }
+  // Allow Unicode characters in BattleTags (Korean, CJK, etc.)
+
+  const locale = document.getElementById('language').value;
+
+  try {
+    setStatus("Generating...", "info");
+    await loadPako();
+
+    const text = await getPlainText(locale);
+
+    // Fastest deflate level (1) cuts compress time dramatically with only a small size increase.
+    const textBytes = new TextEncoder().encode(text);
+    const guideCount = (text.match(/^#name/gm) || []).length;
+
+    let checkVal, b64Out;
+    try {
+      // Offload the heavy work to a Web Worker so the UI never blocks.
+      ({ checkVal: checkVal, b64: b64Out } = await runInGuideWorker(textBytes, tag, guideCount));
+    } catch (workerErr) {
+      console.warn('Falling back to synchronous generation:', workerErr && workerErr.message ? workerErr.message : String(workerErr));
+      ({ checkVal: checkVal, b64: b64Out } = generateGuideSync(text, tag, guideCount));
+    }
+
+    const content = `${guideCount}|${checkVal}:${b64Out}%|40000`;
+    saveTagToHistory(tag);
+    playDing();
+
+    document.getElementById('guideOutput').value = content;
+
+    // Stats card
+    const sizeMB = (new Blob([content]).size / (1024 * 1024)).toFixed(2);
+    const statsCard = document.getElementById('statsCard');
+    statsCard.replaceChildren();
+
+    // Map the raw locale code (e.g. "de") to the human-readable name shown in the dropdown.
+    const langSel = document.getElementById('language');
+    const langOpt = [...langSel.options].find(o => o.value === locale);
+    const languageName = langOpt ? langOpt.textContent : locale;
+
+    [
+      ['BattleTag', tag],
+      ['Language', languageName],
+      ['Guides', String(guideCount)],
+      ['Size', `${sizeMB} MB`]
+    ].forEach(([label, value]) => {
+      const row = document.createElement('div');
+      row.className = 'stat-row';
+
+      const labelElement = document.createElement('span');
+      labelElement.className = 'stat-label';
+      labelElement.textContent = label;
+
+      const valueElement = document.createElement('span');
+      valueElement.className = 'stat-value';
+      valueElement.textContent = value;
+
+      row.append(labelElement, valueElement);
+      statsCard.appendChild(row);
+    });
+
+    // Self-verify: run the same checks as the Verify tool against what we just generated.
+    const verifyEl = document.createElement('div');
+    let check;
+    try {
+      check = verifyGuideString(content, tag);
+    } catch (e) {
+      check = { status: 'malformed', detail: `self-check threw: ${e.message}` };
+    }
+    if (check.status === 'valid') {
+      verifyEl.className = 'verify-badge valid';
+      // Show the tag without the #digits suffix (e.g. "Blitz" not "Blitz#1234") to read naturally.
+      const displayName = tag.replace(/#\d+$/, '');
+      verifyEl.textContent = '\u2714 Guide is ready for ' + displayName;
+    } else if (check.status === 'wrong_tag') {
+      // Theoretically impossible since we just built it, but flag it clearly anyway.
+      verifyEl.className = 'verify-badge warn';
+      verifyEl.textContent = '\u26A0 Self-check: ' + check.detail;
+    } else {
+      verifyEl.className = 'verify-badge error';
+      verifyEl.textContent = '\u2715 Malformed \u2014 ' + check.detail;
+    }
+    statsCard.appendChild(verifyEl);
+
+    document.getElementById('resultArea').style.display = 'block';
+    _guideGenerated = true;
+    const btn = document.getElementById('mainBtn');
+    btn.textContent = "Copy to Clipboard";
+    // Persist the last-used config so it's restored on next visit.
+    try {
+      localStorage.setItem('rxp_config', JSON.stringify({ tag, locale }));
+    } catch (e) {}
+    setStatus(`Generated ${guideCount} guides. Click button again to copy.`, "success");
+  } catch (err) {
+    setStatus(`Error: ${err.message}`, "error");
+  }
+}
+
+// Reset button when tag or language changes
+document.getElementById('battletag').addEventListener('input', () => {
+  _guideGenerated = false;
+  document.getElementById('mainBtn').textContent = 'Generate Guide';
+  document.getElementById('resultArea').style.display = 'none';
+});
+
+// Normalize BattleTag on paste (most common entry point for messy tags)
+document.getElementById('battletag').addEventListener('paste', () => {
+  // setTimeout(0) lets the browser complete its default paste first, then we normalize.
+  setTimeout(() => normalizeBattletag(), 0);
+});
+
+// Also run normalization on input (covers programmatic sets / IME etc.)
+document.getElementById('battletag').addEventListener('input', () => {
+  // Only auto-normalize if the field looks like it might have been pasted with extra spaces;
+  // don't fight the user's typing.
+  const val = document.getElementById('battletag').value;
+  if (/\s+#|\s{2,}#|^\s+\S/.test(val)) {
+    normalizeBattletag();
+  }
+});
+document.getElementById('language').addEventListener('change', () => {
+  _guideGenerated = false;
+  document.getElementById('mainBtn').textContent = 'Generate Guide';
+  document.getElementById('resultArea').style.display = 'none';
+  updateFreshnessNote(); // reflect the new locale's commit date if already cached
+});
+
+function downloadGuide() {
+  const content = document.getElementById('guideOutput').value;
+  if (!content) return;
+  const tag = document.getElementById('battletag').value.trim();
+  const name = tag ? tag.replace(/[^\w\u0080-\uffff.-]+/g, '_') : 'guide';
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${name}_guides.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus("Downloaded as .txt", "success");
+}
+
+async function checkUpdate() {
+  const locale = document.getElementById('language').value;
+  try {
+    setStatus("Checking for updates...", "info");
+    await loadPako();
+    // Save old data to compare
+    const oldData = _guideCache[locale] || null;
+    // Force refresh to bypass cache (and drop any parsed-data cache for this locale)
+    _guideCache[locale] = null;
+    _textCache['raw:' + locale] = null;
+    const data = await fetchGuide(locale, true);
+    if (!data.includes('|') || !data.includes(':')) {
+      setStatus("Invalid response from server.", "error");
+      return;
+    }
+    // Refresh the commit date in background (non-blocking for the status message).
+    _guideCommitDates[locale] = null;
+    fetchLastUpdated(locale); // updates _guideCommitDates + calls updateFreshnessNote on resolve
+    if (oldData && oldData === data) {
+      setStatus("Already up to date.", "success");
+    } else {
+      setStatus("Updated successfully!", "success");
+    }
+  } catch (err) {
+    setStatus(`Update failed: ${err.message}`, "error");
+  } finally {
+    updateFreshnessNote(); // reflect fresh fetch timestamp immediately
+  }
+}
+
+// === Tag History (localStorage) ===
+function getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem('rxp_tags') || '[]');
+  } catch { return []; }
+}
+
+function saveTagToHistory(tag) {
+  let h = getHistory();
+  h = h.filter(t => t !== tag);
+  h.unshift(tag);
+  h = h.slice(0, 10);
+  localStorage.setItem('rxp_tags', JSON.stringify(h));
+}
+
+function removeFromHistory(tag) {
+  const h = getHistory().filter(t => t !== tag);
+  localStorage.setItem('rxp_tags', JSON.stringify(h));
+  renderHistoryList();
+}
+
+function clearAllHistory() {
+  localStorage.removeItem('rxp_tags');
+  renderHistoryList();
+}
+
+function renderHistoryList() {
+  const list = document.getElementById('historyList');
+  const tags = getHistory();
+  list.innerHTML = '';
+
+  if (tags.length === 0) {
+    list.innerHTML = '<div class="history-item" style="color:var(--muted)">No history</div>';
+    return;
+  }
+
+  tags.forEach(tag => {
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    div.title = tag;
+
+    const span = document.createElement('span');
+    span.textContent = tag;
+    div.appendChild(span);
+
+    const btn = document.createElement('button');
+    btn.className = 'history-remove';
+    btn.innerHTML = '&times;';
+    btn.title = 'Remove';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      removeFromHistory(tag);
+    };
+    div.appendChild(btn);
+
+    div.onclick = () => {
+      document.getElementById('battletag').value = tag;
+      list.classList.remove('open');
+    };
+    list.appendChild(div);
+  });
+
+  const footer = document.createElement('div');
+  footer.className = 'history-footer';
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'history-clear-btn';
+  clearBtn.textContent = 'Clear all history';
+  clearBtn.onclick = (e) => {
+    e.stopPropagation();
+    clearAllHistory();
+  };
+  footer.appendChild(clearBtn);
+  list.appendChild(footer);
+}
+
+function toggleHistory() {
+  const list = document.getElementById('historyList');
+  
+  if (list.classList.contains('open')) {
+    list.classList.remove('open');
+    return;
+  }
+  
+  renderHistoryList();
+  list.classList.add('open');
+}
+
+function loadLastTag() {
+  const h = getHistory();
+  if (h.length > 0) document.getElementById('battletag').value = h[0];
+}
+
+// Close history on outside click
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.history-dropdown')) {
+    document.getElementById('historyList').classList.remove('open');
+  }
+});
+
+// === UI helpers ===
+function setStatus(msg, type) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status' + (type ? ` ${type}` : '');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function scrollToTool() {
+  document.getElementById('toolSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+// === Sound ===
+let soundOn = localStorage.getItem('rxp_sound') !== 'off';
+function toggleSound() {
+  soundOn = !soundOn;
+  localStorage.setItem('rxp_sound', soundOn ? 'on' : 'off');
+  document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+}
+
+function playDing() {
+  if (!soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+// === Last Updated (GitHub commit date) ===
+async function fetchLastUpdated(locale) {
+  try {
+    const fname = locale === 'en' ? 'guide.txt' : `guide_${locale}.txt`;
+    const resp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits?path=${fname}&per_page=1`);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    if (data.length === 0) return null;
+    const date = new Date(data[0].commit.committer.date);
+    // Cache for the staleness indicator to use without a second API call.
+    _guideCommitDates[locale] = date.getTime();
+    updateFreshnessNote();
+    return date;
+  } catch(e) { return null; }
+}
+
+async function updateFooter() {
+  const locale = document.getElementById('language').value;
+  const date = await fetchLastUpdated(locale);
+  const base = 'v2.1 | made by slcker';
+  if (date) {
+    const opts = { year: 'numeric', month: 'short', day: 'numeric' };
+    const timeOpts = { hour: '2-digit', minute: '2-digit' };
+    document.getElementById('footerInfo').textContent = `${base} | Updated ${date.toLocaleDateString(undefined, opts)}, ${date.toLocaleTimeString(undefined, timeOpts)}`;
+  } else {
+    document.getElementById('footerInfo').textContent = base;
+  }
+}
+
+let _f1 = null;
+let _f2 = null;
+let _f3 = null;
+let _f4 = null;
+let _f5 = null;
+let _f6 = null;
+
+function _buildPanel() {
+  if (document.getElementById('dpWrap')) return;
+  const w = document.createElement('div');
+  w.id = 'dpWrap';
+  w.className = 'dp-wrap';
+  
+  const h = document.createElement('h3');
+  h.textContent = '\u2699\ufe0f Owner Panel';
+  w.appendChild(h);
+  
+  const fg = document.createElement('div');
+  fg.className = 'field-group';
+  const fl = document.createElement('label');
+  fl.textContent = 'GitHub Token (fine-grained PAT)';
+  fg.appendChild(fl);
+  const fi = document.createElement('input');
+  fi.type = 'password';
+  fi.id = 'ghToken';
+  fi.placeholder = 'ghp_xxxx... or github_pat_...';
+  fg.appendChild(fi);
+  w.appendChild(fg);
+  
+  const masterDz = document.createElement('div');
+  masterDz.className = 'dp-master-dz';
+  masterDz.id = 'masterDropZone';
+  masterDz.innerHTML = '\ud83d\udce4 Drop all guide files here (auto-sorts by language)';
+  w.appendChild(masterDz);
+  
+  const filesDiv = document.createElement('div');
+  filesDiv.className = 'dp-files';
+  
+  function ms(lt, zid, iid) {
+    const s = document.createElement('div');
+    s.className = 'dp-slot';
+    const lb = document.createElement('label');
+    lb.textContent = lt;
+    s.appendChild(lb);
+    const dz = document.createElement('div');
+    dz.className = 'drop-zone';
+    dz.id = zid;
+    dz.innerHTML = '<span>Drop file or click</span>';
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.id = iid;
+    inp.accept = '.txt';
+    inp.multiple = true;
+    inp.hidden = true;
+    dz.appendChild(inp);
+    s.appendChild(dz);
+    filesDiv.appendChild(s);
+  }
+  ms('English (guide.txt)', 'dropZoneEN', 'devFileEN');
+  ms('German (guide_de.txt)', 'dropZoneDE', 'devFileDE');
+  ms('Spanish (guide_es.txt)', 'dropZoneES', 'devFileES');
+  ms('French (guide_fr.txt)', 'dropZoneFR', 'devFileFR');
+  ms('Portuguese (guide_pt.txt)', 'dropZonePT', 'devFilePT');
+  ms('Chinese (guide_zh.txt)', 'dropZoneZH', 'devFileZH');
+  w.appendChild(filesDiv);
+  
+  const btn = document.createElement('button');
+  btn.className = 'btn-primary';
+  btn.textContent = 'Push to Repo';
+  btn.onclick = pushGuides;
+  w.appendChild(btn);
+  
+  const st = document.createElement('div');
+  st.className = 'status';
+  st.id = 'devStatus';
+  w.appendChild(st);
+  
+  document.querySelector('.container').appendChild(w);
+  _wireDZ('dropZoneEN', 'devFileEN', (f, z) => { _f1 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZoneDE', 'devFileDE', (f, z) => { _f2 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZoneES', 'devFileES', (f, z) => { _f3 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZoneFR', 'devFileFR', (f, z) => { _f4 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZonePT', 'devFilePT', (f, z) => { _f5 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  _wireDZ('dropZoneZH', 'devFileZH', (f, z) => { _f6 = f; z.textContent = '\ud83d\udcc4 ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; z.classList.add('has-file'); });
+  
+  const st2 = localStorage.getItem('rxp_gh_token');
+  if (st2) fi.value = st2;
+  
+  // Master drop zone: accepts all files, auto-assigns to correct slot
+  masterDz.addEventListener('dragover', (e) => { e.preventDefault(); masterDz.classList.add('dragover'); });
+  masterDz.addEventListener('dragleave', () => masterDz.classList.remove('dragover'));
+  masterDz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    masterDz.classList.remove('dragover');
+    let assigned = 0;
+    for (const f of e.dataTransfer.files) {
+      if (_autoAssign(f, masterDz)) assigned++;
+    }
+    masterDz.textContent = assigned > 0 ? '\u2705 Sorted ' + assigned + ' file(s) into slots below' : 'Could not detect language in filename';
+  });
+  const masterInput = document.createElement('input');
+  masterInput.type = 'file';
+  masterInput.accept = '.txt';
+  masterInput.multiple = true;
+  masterInput.hidden = true;
+  masterDz.appendChild(masterInput);
+  masterDz.addEventListener('click', () => masterInput.click());
+  masterInput.addEventListener('change', (e) => {
+    let assigned = 0;
+    for (const f of e.target.files) {
+      if (_autoAssign(f, masterDz)) assigned++;
+    }
+    e.target.value = '';
+    masterDz.textContent = assigned > 0 ? '\u2705 Sorted ' + assigned + ' file(s) into slots below' : 'Could not detect language in filename';
+  });
+}
+
+const _dzCallbacks = {};
+function _autoAssign(file, zone) {
+  const n = file.name;
+  const nLower = n.toLowerCase();
+  const map = {
+    en: 'dropZoneEN', de: 'dropZoneDE', es: 'dropZoneES',
+    fr: 'dropZoneFR', pt: 'dropZonePT', zh: 'dropZoneZH'
+  };
+  for (const [code, zid] of Object.entries(map)) {
+    let match = false;
+    if (code === 'en') {
+      // EN: bare guide.txt, or "en" as standalone word, or enUS locale pattern
+      match = (nLower === 'guide.txt'
+        || /(^|[^a-z])en(?=[^a-z]|$)/i.test(n)
+        || /(^|[^a-z])en[A-Z]{2}(?=[^a-z]|$)/.test(n));
+    } else {
+      // Case-sensitive: match locale pattern (frFR, deDE, ptBR, zhCN)
+      const localeRe = new RegExp('(^|[^a-z])' + code + '[A-Z]{2}(?=[^a-z]|$)');
+      // Case-insensitive fallback: standalone 2-letter code
+      const standaloneRe = new RegExp('(^|[^a-z])' + code + '(?=[^a-z]|$)', 'i');
+      match = localeRe.test(n) || standaloneRe.test(nLower);
+    }
+    if (match) {
+      const cb = _dzCallbacks[zid];
+      const z = document.getElementById(zid);
+      if (cb && z) { cb(file, z); return true; }
+    }
+  }
+  // Fallback: if no language matched, assume EN
+  const cb = _dzCallbacks['dropZoneEN'];
+  const z = document.getElementById('dropZoneEN');
+  if (cb && z) { cb(file, z); return true; }
+  return false;
+}
+
+function _wireDZ(zoneId, inputId, cb) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  _dzCallbacks[zoneId] = cb;
+  zone.addEventListener('click', () => input.click());
+  input.addEventListener('change', (e) => {
+    for (const f of e.target.files) {
+      if (!_autoAssign(f, zone)) { cb(f, zone); break; }
+    }
+    e.target.value = '';
+  });
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    for (const f of e.dataTransfer.files) {
+      if (!_autoAssign(f, zone)) { cb(f, zone); break; }
+    }
+  });
+}
+
+document.getElementById('battletag').addEventListener('input', function() {
+  if (this.value.trim().toLowerCase() === _c2.map(c=>String.fromCharCode(c)).join('').toLowerCase()) {
+    _buildPanel();
+    document.getElementById('dpWrap').style.display = 'block';
+    this.value = '';
+    _guideGenerated = false;
+    document.getElementById('mainBtn').textContent = 'Generate Guide';
+    document.getElementById('resultArea').style.display = 'none';
+  }
+});
+
+async function pushGuides() {
+  const token = document.getElementById('ghToken').value.trim();
+  
+  if (!token) { setDevStatus("Enter your GitHub token first.", "error"); return; }
+  if (!_f1 && !_f2 && !_f3 && !_f4 && !_f5 && !_f6) { setDevStatus("Drop at least one guide file.", "error"); return; }
+  
+  localStorage.setItem('rxp_gh_token', token);
+  const results = [];
+  
+  try {
+    if (_f1) {
+      setDevStatus("Pushing English guide...", "info");
+      await pushSingleFile(token, 'guide.txt', _f1);
+      results.push('guide.txt');
+    }
+    
+    if (_f2) {
+      setDevStatus("Pushing German guide...", "info");
+      await pushSingleFile(token, `guide_de.txt`, _f2);
+      results.push('guide_de.txt');
+    }
+    
+    if (_f3) {
+      setDevStatus("Pushing Spanish guide...", "info");
+      await pushSingleFile(token, `guide_es.txt`, _f3);
+      results.push('guide_es.txt');
+    }
+    
+    if (_f4) {
+      setDevStatus("Pushing French guide...", "info");
+      await pushSingleFile(token, `guide_fr.txt`, _f4);
+      results.push('guide_fr.txt');
+    }
+    
+    if (_f5) {
+      setDevStatus("Pushing Portuguese guide...", "info");
+      await pushSingleFile(token, `guide_pt.txt`, _f5);
+      results.push('guide_pt.txt');
+    }
+    
+    if (_f6) {
+      setDevStatus("Pushing Chinese guide...", "info");
+      await pushSingleFile(token, `guide_zh.txt`, _f6);
+      results.push('guide_zh.txt');
+    }
+    
+    setDevStatus(`✅ Pushed: ${results.join(', ')} — done!`, "success");
+    showToast("Guide(s) pushed to repo!");
+  } catch (err) {
+    setDevStatus(`Error: ${err.message}`, "error");
+  }
+}
+
+async function pushSingleFile(token, fname, file) {
+  // Read raw bytes to preserve exact content (no text decoding/re-encoding)
+  const buf = new Uint8Array(await file.arrayBuffer());
+  
+  let sha = '';
+  const metaResp = await fetch(
+    `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${fname}?ref=${BRANCH}`,
+    { headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+  });
+  if (metaResp.ok) {
+    const meta = await metaResp.json();
+    sha = meta.sha;
+  }
+  
+  const b64Content = bytesToB64(buf);
+  const resp = await fetch(
+    `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${fname}`,
+    {
+      method: 'PUT',
+      headers: {
+        'Authorization': `token ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: `Update ${fname} (${new Date().toISOString()})`,
+        content: b64Content,
+        ...(sha ? { sha } : {})
+      })
+    }
+  );
+  
+  if (!resp.ok) {
+    const err = await resp.json();
+    throw new Error(`${fname}: ${err.message || 'HTTP ' + resp.status}`);
+  }
+}
+
+function setDevStatus(msg, type) {
+  const el = document.getElementById('devStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'status' + (type ? ` ${type}` : '');
+}
+
+// === Offline badge ===
+function updateOfflineBadge() {
+  const badge = document.getElementById('offlineBadge');
+  if (!badge) return;
+  if (!navigator.onLine) {
+    badge.classList.add('visible');
+  } else {
+    badge.classList.remove('visible');
+  }
+}
+window.addEventListener('offline', updateOfflineBadge);
+window.addEventListener('online', updateOfflineBadge);
+updateOfflineBadge();
+
+// --- Verify logic ---
+// Returns { status: 'valid'|'wrong_tag'|'malformed', detail: string }
+function verifyGuideString(raw, tag) {
+  const input = (raw || '').trim();
+  if (!input) return { status: 'malformed', detail: 'No guide string provided.' };
+
+  // Format: <count>|<checkval>:<base64>:%|<extra>   (colon may be : or ::)
+  // Strip ALL whitespace first — pasted guide strings often contain newlines/indentation.
+  const compact = input.replace(/\s+/g, '');
+
+  const m = compact.match(/^(\d+)\|(\d+):{1,2}([A-Za-z0-9+/=]+)%/);
+  if (!m) {
+    return { status: 'malformed', detail: 'Does not match expected format <count>|<checkval>:base64%|...' };
+  }
+
+  const countStr = m[1];            // guide count (informational)
+  const checkValHeader = parseInt(m[2], 10);   // declared zlib-content checksum
+  const b64Payload = m[3];          // RC4-encrypted compressed payload
+
+  let cipherBytes;
+  try {
+    cipherBytes = b64ToBytes(b64Payload);
+  } catch (e) {
+    // atob() threw. For a valid-charset payload the only cause is length % 4 === 1,
+    // i.e. the base64 run ended mid-group — typically because no clean "%|extra"
+    // boundary exists after it (string cut off), so it ran to end-of-input or a far
+    // delimiter and landed on a bad length.
+    return { status: 'malformed', detail: `Base64 is malformed (matched run of ${b64Payload.length} chars, not a multiple of 4). No clean "%|..." boundary was found after the payload — the guide string is cut off or has extra text glued onto it.` };
+  }
+
+  // Sanity check: even a very large BattleTag's full guide set decodes to well under ~1 MB.
+  // If we decoded far beyond that, the regex ran past one string — multiple guides were
+  // concatenated or there is trailing non-guide text (not truncation).
+  if (cipherBytes.length > 4 * 1024 * 1024) {
+    return { status: 'malformed', detail: `Parsed payload is implausibly large (${cipherBytes.length.toLocaleString()} bytes ≈ ${(cipherBytes.length / 1024 / 1024).toFixed(1)} MB). Multiple guide strings appear to be concatenated or there is trailing non-guide text — please paste only ONE complete guide string ending in "%|...".` };
+  }
+
+  const key = deriveKey(tag);
+  // RC4 decryption; if wrong tag, output is random bytes that will fail to inflate.
+  let compressedBytes;
+  try {
+    compressedBytes = rc4(cipherBytes, key);
+  } catch (e) {
+    return { status: 'wrong_tag', detail: 'Decryption produced an invalid stream.' };
+  }
+
+  // Try to inflate — wrong tag will almost always produce garbage that is not valid zlib.
+  let text;
+  try {
+    const inflated = zlibDecompressSync(compressedBytes);
+    text = new TextDecoder().decode(inflated);
+  } catch (e) {
+    return { status: 'wrong_tag', detail: 'Inflate failed — the decrypted bytes are not a valid zlib stream, which means the BattleTag does not match this guide.' };
+  }
+
+  // Verify checksum: last 4 bytes of compressed data as BE uint32 must equal header checkVal.
+  const clen = compressedBytes.length;
+  if (clen < 4) return { status: 'wrong_tag', detail: 'Decompressed payload is suspiciously short.' };
+  const checkValActual = ((compressedBytes[clen-4] << 24) | (compressedBytes[clen-3] << 16) | (compressedBytes[clen-2] << 8) | compressedBytes[clen-1]) >>> 0;
+
+  if (checkValActual !== checkValHeader) {
+    return { status: 'wrong_tag', detail: `Checksum mismatch — header=${checkValHeader}, actual=${checkValActual}. The guide data does not match the declared content hash.` };
+  }
+
+  const guideCount = (text.match(/^#name/gm) || []).length;
+  return {
+    status: 'valid',
+    detail: `${guideCount} guides, ${clen.toLocaleString()} bytes compressed. Checksum OK (${checkValHeader.toString(16)}).`
+  };
+}
+
+// Minimal HTML-escape helper for safe banner injection
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// --- Verify UI wiring (IDs must match HTML) ---
+const verifyBtn    = document.getElementById('verifyBtn');       // <button id="verifyBtn" onclick="verifyGuide()">
+const guideInputEl = document.getElementById('verifyGuide');     // <textarea id="verifyGuide">
+const tagInputEl   = document.getElementById('verifyBattletag'); // <input  id="verifyBattletag">
+const banner       = document.getElementById('verifyBanner');    // <div id="verifyBanner">
+
+function showVerifyResult(result) {
+  const cls  = result.status === 'valid' ? 'ok' : result.status === 'wrong_tag' ? 'bad' : 'warn';
+  const icon = result.status === 'valid' ? '\u2713' : result.status === 'wrong_tag' ? '\u2717' : '\u26A0';
+  banner.className = 'verify-result-banner ' + cls;
+  let html = '<span class="vr-icon">' + icon + '</span> <span>';
+  if (result.status === 'valid') {
+    html += 'Valid guide \u2014 matches BattleTag and checksum. ' + escapeHtml(result.detail);
+  } else if (result.status === 'wrong_tag') {
+    html += '<b>Wrong BattleTag or corrupted data.</b><br>' + escapeHtml(result.detail) +
+            '<br><span class="vr-hint">Hint: If the guide was generated for a different player, decryption produces garbage that fails to inflate as zlib.</span>';
+  } else {
+    html += '<b>Malformed guide string.</b><br>' + escapeHtml(result.detail);
+  }
+  banner.innerHTML = html + '</span>';
+}
+
+// Called from onclick="verifyGuide()" on the verify button
+function verifyGuide() {
+  try { showVerifyResult(verifyGuideString(guideInputEl.value, tagInputEl.value)); }
+  catch (e) { showVerifyResult({ status: 'malformed', detail: e.message }); }
+}
+
+// Called from onclick="switchMode('generate'|'verify')" on the mode tabs
+function switchMode(mode) {
+  const tabG = document.getElementById('tabGenerate');
+  const tabV = document.getElementById('tabVerify');
+  if (tabG) tabG.classList.toggle('active', mode === 'generate');
+  if (tabV) tabV.classList.toggle('active', mode === 'verify');
+  const paneG = document.getElementById('pane-generate');
+  const paneV = document.getElementById('pane-verify');
+  if (paneG) paneG.style.display = (mode === 'generate') ? 'block' : 'none';
+  if (paneV) paneV.style.display = (mode === 'verify')   ? 'block' : 'none';
+  // Pre-fill the verify tag field from the generate form on first switch
+  if (mode === 'verify') {
+    const genTag = document.getElementById('battletag').value.trim();
+    if (genTag && !tagInputEl.value) tagInputEl.value = genTag;
+  }
+}
+
+// Ctrl+Enter in the guide textarea triggers verification
+guideInputEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) verifyGuide();
+});
+
+// === Init ===
+loadLastTag();
+(function loadSavedConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('rxp_config') || 'null');
+    if (!saved) return;
+    // Restore language first, then tag so both show on page load.
+    if (saved.locale && typeof saved.locale === 'string' && /^[a-z]{2}$/.test(saved.locale)) {
+      const sel = document.getElementById('language');
+      if ([...sel.options].some(o => o.value === saved.locale)) sel.value = saved.locale;
+    }
+    if (saved.tag && typeof saved.tag === 'string') {
+      // Only override the history-based default with a non-empty tag.
+      if (!document.getElementById('battletag').value.trim()) document.getElementById('battletag').value = saved.tag;
+    }
+  } catch (e) {}
+})();
+document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+
+// Pre-fetch both guides on page load (silent)
+(async () => {
+  try {
+    await loadPako();
+    const results = await Promise.allSettled([
+      fetchGuide('en'),
+      fetchGuide('de'),
+      fetchGuide('es'),
+      fetchGuide('fr'),
+      fetchGuide('pt'),
+      fetchGuide('zh')
+    ]);
+    const allFailed = results.every(r => r.status === 'rejected');
+    if (allFailed) {
+      // No guide available — show friendly empty state
+      document.getElementById('emptyState').style.display = 'block';
+      setStatus("No guide available. Check your connection and try \"Check for Updates\".", "error");
+    } else {
+      setStatus("Ready. Enter your BattleTag and click Generate.", "info");
+    }
+  } catch (e) {
+    console.warn("Auto-fetch on load failed:", e.message);
+    document.getElementById('emptyState').style.display = 'block';
+    setStatus(`Load issue: ${e.message} — try \"Check for Updates\"`, "error");
+  }
+  updateFooter(); // also triggers fetchLastUpdated → updateFreshnessNote for each locale
+  updateFreshnessNote(); // reflect any commit dates already cached by the time we get here
+})();
+</script>
+<script>
+// Register the service worker for offline support.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
