@@ -52,10 +52,10 @@ window.__safeCall = function (name) {
     color: var(--text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
-    padding: 16px;
+    padding: 36px 16px;
     position: relative;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
   }
 
@@ -560,14 +560,14 @@ window.__safeCall = function (name) {
   }
 
   .changelog {
-    margin-top: 20px;
+    margin-top: 0;
     font-size: 0.8rem;
   }
 
   .changelog summary {
     cursor: pointer;
     list-style: none;
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--overlay);
     border-radius: 8px;
     padding: 9px 14px;
@@ -596,13 +596,48 @@ window.__safeCall = function (name) {
   }
 
   .changelog-body {
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--overlay);
     border-top: none;
     border-radius: 0 0 8px 8px;
     padding: 10px 14px 6px;
     color: var(--subtext);
     line-height: 1.55;
+  }
+
+  .source-status {
+    background: var(--bg);
+    border: 1px solid var(--overlay);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+    color: var(--subtext);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .source-status.has-updates {
+    border-color: rgba(249, 226, 175, 0.55);
+    color: var(--yellow);
+  }
+
+  .source-status.up-to-date {
+    border-color: rgba(166, 227, 161, 0.35);
+    color: var(--green);
+  }
+
+  .update-badge {
+    display: inline-block;
+    background: var(--xmas-red);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
   }
 
   .changelog-ver {
@@ -1131,6 +1166,8 @@ self.onmessage = async function (event) {
         </ol>
       </div>
 
+      <div class="source-status" id="sourceStatus">⏳ Checking source updates...</div>
+
       <details class="changelog">
         <summary>Changelog</summary>
         <div class="changelog-body">
@@ -1194,7 +1231,7 @@ self.onmessage = async function (event) {
   </div>
 
   <button class="btn-primary" id="mainBtn" onclick="__safeCall('generateGuide')">Generate Guide</button>
-  <button class="btn-secondary" onclick="__safeCall('checkUpdate')">Check for Updates</button>
+  <button class="btn-secondary" onclick="__safeCall('checkUpdate')">Check for Updates <span class="update-badge" id="updateBadge" hidden></span></button>
   <div class="guide-freshness" id="freshnessNote"></div>
   <div class="result-area" id="resultArea" style="display:none;">
     <div class="stats-card" id="statsCard"></div>
@@ -1775,7 +1812,12 @@ async function checkUpdate() {
     }
     // Refresh the commit date in background (non-blocking for the status message).
     _guideCommitDates[locale] = null;
-    fetchLastUpdated(locale); // updates _guideCommitDates + calls updateFreshnessNote on resolve
+    await fetchLastUpdated(locale); // updates _guideCommitDates + sourceStatus
+    if (_guideLatestSha[locale]) {
+      try { localStorage.setItem('rxp_seen_sha_' + locale, _guideLatestSha[locale]); } catch (_) {}
+      _guideNewCommits[locale] = 0;
+      updateSourceStatus(locale);
+    }
     if (oldData && oldData === data) {
       setStatus("Already up to date.", "success");
     } else {
@@ -1931,18 +1973,68 @@ function playDing() {
   } catch(e) {}
 }
 
-// === Last Updated (GitHub commit date) ===
+// === Last Updated (GitHub commit date & source change counter) ===
+let _guideLatestSha = {};
+let _guideNewCommits = {};
+
+function updateSourceStatus(locale) {
+  const statusEl = document.getElementById('sourceStatus');
+  const badgeEl = document.getElementById('updateBadge');
+  const dateMs = _guideCommitDates[locale];
+  const newCount = _guideNewCommits[locale] || 0;
+
+  if (statusEl) {
+    statusEl.classList.remove('has-updates', 'up-to-date');
+    if (!dateMs) {
+      statusEl.textContent = '⏳ Checking source updates...';
+    } else if (newCount > 0) {
+      statusEl.classList.add('has-updates');
+      const countText = newCount >= 10 ? '10+' : String(newCount);
+      statusEl.innerHTML = `<span>🆕 <strong>${countText}</strong> new update${newCount === 1 ? '' : 's'} in source</span><span>${timeAgo(dateMs)}</span>`;
+    } else {
+      statusEl.classList.add('up-to-date');
+      statusEl.innerHTML = `<span>✅ Source up to date</span><span>${timeAgo(dateMs)}</span>`;
+    }
+  }
+
+  if (badgeEl) {
+    if (newCount > 0) {
+      badgeEl.textContent = newCount >= 10 ? '10+ NEW' : `${newCount} NEW`;
+      badgeEl.hidden = false;
+    } else {
+      badgeEl.hidden = true;
+    }
+  }
+}
+
 async function fetchLastUpdated(locale) {
   try {
     const fname = locale === 'en' ? 'guide.txt' : `guide_${locale}.txt`;
-    const resp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits?path=${fname}&per_page=1`);
+    const resp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits?path=${fname}&per_page=10`);
     if (!resp.ok) return null;
     const data = await resp.json();
     if (data.length === 0) return null;
     const date = new Date(data[0].commit.committer.date);
+    const latestSha = data[0].sha;
+    _guideLatestSha[locale] = latestSha;
+
+    let seenSha = null;
+    try { seenSha = localStorage.getItem('rxp_seen_sha_' + locale); } catch (_) {}
+    if (!seenSha) {
+      // First visit: store current SHA as baseline so future updates are counted cleanly.
+      try { localStorage.setItem('rxp_seen_sha_' + locale, latestSha); } catch (_) {}
+      _guideNewCommits[locale] = 0;
+    } else if (seenSha === latestSha) {
+      _guideNewCommits[locale] = 0;
+    } else {
+      const idx = data.findIndex(c => c.sha === seenSha);
+      _guideNewCommits[locale] = idx === -1 ? data.length : idx;
+    }
+
     // Cache for the staleness indicator to use without a second API call.
     _guideCommitDates[locale] = date.getTime();
     updateFreshnessNote();
+    updateSourceStatus(locale);
     return date;
   } catch(e) { return null; }
 }
