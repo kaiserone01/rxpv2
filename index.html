@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="icon" href="data:,">
-<title>RXP Decryption Tool</title>
+<title>Generador de Guías RXP</title>
 <script>
 // Safe wrapper for inline onclick handlers. If the target function isn't defined yet
 // (e.g., a stale cached page or a failed/missing main script), show a clear message
@@ -1157,57 +1157,57 @@ self.onmessage = async function (event) {
 <div class="card-border">
 <div class="container" id="toolSection">
   <div class="snow-cap"></div>
-  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
+  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Activar o silenciar sonido">🔊</button>
 
   <div class="main-grid">
-    <!-- Left column: info, privacy, how-to, changelog -->
+    <!-- Left column: info, privacy, how-to -->
     <div class="panel-info">
       <div class="landing-badge">RXPFree /</div>
-      <h1 class="landing-title">🌋 Skip the paywall.<br>Forever Guides, free. 🔥</h1>
-      <div class="landing-subtitle">WoW Forever Edition</div>
+      <h1 class="landing-title">🌋 Sin muros de pago.<br>Guías Forever, gratis. 🔥</h1>
+      <div class="landing-subtitle">Edición WoW Forever</div>
 
       <div class="landing-card">
-        <div class="card-header">🔒 Private by design</div>
+        <div class="card-header">🔒 Privado por diseño</div>
         <ul class="card-list">
-          <li><strong>Your tag stays on your machine.</strong> No server ever sees it.</li>
-          <li><strong>No cookies, no analytics.</strong> Talks only to GitHub's raw file host.</li>
-          <li><strong>Takes 5 seconds.</strong> Paste the result into WoW and you're done.</li>
+          <li><strong>Tu BattleTag se queda en tu PC.</strong> Ningún servidor lo ve jamás.</li>
+          <li><strong>Sin cookies ni rastreo.</strong> Solo descarga las guías desde GitHub.</li>
+          <li><strong>Tarda 5 segundos.</strong> Pega el resultado en WoW y listo.</li>
         </ul>
       </div>
 
       <div class="howto">
-        <h3>How to use</h3>
+        <h3>Cómo usar</h3>
         <ol>
-          <li><strong>Copy</strong> your guide string from the right</li>
-          <li>In WoW → RXPGuides menu → <strong>Import guide</strong></li>
-          <li>Paste (Ctrl+V) → click <strong>Import</strong></li>
+          <li><strong>Copia</strong> el texto de tu guía desde la derecha</li>
+          <li>En WoW → menú de RXPGuides → <strong>Import guide</strong></li>
+          <li>Pega (Ctrl+V) → haz clic en <strong>Import</strong></li>
         </ol>
       </div>
 
-      <div class="source-status" id="sourceStatus">⏳ Checking source updates...</div>
+      <div class="source-status" id="sourceStatus">⏳ Buscando actualizaciones en la fuente...</div>
 
-      <div class="footer" id="footerInfo">v2.1 | made by slcker</div>
+      <div class="footer" id="footerInfo">v2.1 | hecho por slcker</div>
     </div>
 
     <!-- Right column: tool -->
     <div class="panel-tool">
       <div class="logo">
-        <h1><span class="emoji">🔥</span> Generate Your Guide <span class="emoji">🔥</span></h1>
-        <p>Paste into RXPGuides to unlock</p>
+        <h1><span class="emoji">🔥</span> Genera Tu Guía <span class="emoji">🔥</span></h1>
+        <p>Pégala en RXPGuides para desbloquear</p>
       </div>
 
       <!-- Experimental: mode tabs -->
       <div class="mode-tabs" role="tablist">
-        <div class="mode-tab active" id="tabGenerate" onclick="switchMode('generate')">⚡ Generate</div>
-        <div class="mode-tab" id="tabVerify" onclick="switchMode('verify')">🔍 Verify</div>
+        <div class="mode-tab active" id="tabGenerate" onclick="switchMode('generate')">⚡ Generar</div>
+        <div class="mode-tab" id="tabVerify" onclick="switchMode('verify')">🔍 Verificar</div>
       </div>
 
   <!-- ===== GENERATE MODE (default) ===== -->
   <div id="pane-generate">
   <div class="field-group">
-    <label>Your BattleTag</label>
+    <label>Tu BattleTag</label>
     <div class="input-row">
-      <input type="text" id="battletag" placeholder="Name#1234" autocomplete="off" spellcheck="false">
+      <input type="text" id="battletag" placeholder="Nombre#1234" autocomplete="off" spellcheck="false">
       <div class="history-dropdown">
         <button class="btn-history" onclick="toggleHistory()">🕐</button>
         <div class="history-list" id="historyList"></div>
@@ -1217,31 +1217,31 @@ self.onmessage = async function (event) {
   </div>
 
   <div class="field-group">
-    <label>Language</label>
+    <label>Idioma</label>
     <select id="language" onchange="updateFooter()">
-      <option value="en">English</option>
-      <option value="de">German (Deutsch)</option>
-      <option value="es">Spanish (Español)</option>
-      <option value="fr">French (Français)</option>
-      <option value="pt">Portuguese (Português)</option>
-      <option value="zh">Chinese (中文)</option>
+      <option value="en">Inglés (English)</option>
+      <option value="de">Alemán (Deutsch)</option>
+      <option value="es">Español</option>
+      <option value="fr">Francés (Français)</option>
+      <option value="pt">Portugués (Português)</option>
+      <option value="zh">Chino (中文)</option>
     </select>
   </div>
 
-  <button class="btn-primary" id="mainBtn" onclick="__safeCall('generateGuide')">Generate Guide</button>
-  <button class="btn-secondary" onclick="__safeCall('checkUpdate')">Check for Updates <span class="update-badge" id="updateBadge" hidden></span></button>
+  <button class="btn-primary" id="mainBtn" onclick="__safeCall('generateGuide')">Generar Guía</button>
+  <button class="btn-secondary" onclick="__safeCall('checkUpdate')">Buscar Actualizaciones <span class="update-badge" id="updateBadge" hidden></span></button>
   <div class="guide-freshness" id="freshnessNote"></div>
   <div class="result-area" id="resultArea" style="display:none;">
     <div class="stats-card" id="statsCard"></div>
     <textarea id="guideOutput" readonly rows="4"></textarea>
-    <button class="btn-secondary" onclick="downloadGuide()">Download .txt</button>
+    <button class="btn-secondary" onclick="downloadGuide()">Descargar .txt</button>
   </div>
 
-  <div class="status" id="status">Enter your BattleTag and click Generate</div>
+  <div class="status" id="status">Ingresa tu BattleTag y haz clic en Generar</div>
   <div class="empty-state" id="emptyState" style="display:none;">
     <div class="empty-icon">📡</div>
-    <div class="empty-title">No guide available</div>
-    <div>You're offline and no guide has been cached yet.<br>Connect to the internet to load the guide, then try again.</div>
+    <div class="empty-title">No hay guía disponible</div>
+    <div>Estás sin conexión y aún no hay ninguna guía en caché.<br>Conéctate a internet para cargar la guía e inténtalo de nuevo.</div>
   </div>
   </div><!-- /pane-generate -->
 
@@ -1250,33 +1250,33 @@ self.onmessage = async function (event) {
     <!-- ===== What this mode does (user help) ===== -->
     <div class="verify-help">
       <p>
-        Got a guide string from me and want to make sure it'll work on your BattleTag? Paste the
-        full string below along with your BattleTag. This page decrypts
-        and decompresses it locally (nothing is uploaded) and confirms three things:
+        ¿Recibiste una cadena de guía y quieres asegurarte de que funcione con tu BattleTag? Pega la
+        cadena completa abajo junto con tu BattleTag. Esta página la descifra
+        y descomprime localmente (no se sube nada) y confirma tres cosas:
       </p>
       <ul class="verify-help-list">
-        <li><b>The format is intact</b>: it isn't cut off, truncated, or glued together with other text.</li>
-        <li><b>It'll work on your BattleTag</b>: a wrong or mismatched tag produces garbage that can't be decrypted properly.</li>
-        <li><b>The data is uncorrupted</b>: the built-in checksum matches what was declared in the header.</li>
+        <li><b>El formato está intacto</b>: no está cortada, truncada ni mezclada con otro texto.</li>
+        <li><b>Funciona con tu BattleTag</b>: un tag incorrecto produce datos corruptos que no se pueden descifrar.</li>
+        <li><b>Los datos no están dañados</b>: la suma de verificación coincide con el encabezado.</li>
       </ul>
       <p class="verify-help-note">
-        You'll get one of three results: a green <b>Valid</b>, red <b>Wrong BattleTag / corrupted</b>, or amber <b>Malformed string</b>. This only checks the guide; it does not run or apply it.
+        Obtendrás uno de tres resultados: verde <b>Válida</b>, rojo <b>BattleTag incorrecto / dañada</b>, o ámbar <b>Cadena mal formada</b>. Esto solo comprueba la guía; no la ejecuta ni la aplica.
       </p>
     </div>
 
     <div class="field-group">
-      <label>Guide string <span class="experimental-badge">EXPERIMENTAL</span></label>
-      <textarea id="verifyGuide" rows="5" placeholder='Paste the full guide string, e.g. 1|2941...:BASE64PAYLOAD%|40000' spellcheck="false"></textarea>
+      <label>Cadena de la guía <span class="experimental-badge">EXPERIMENTAL</span></label>
+      <textarea id="verifyGuide" rows="5" placeholder='Pega la cadena completa, ej. 1|2941...:BASE64PAYLOAD%|40000' spellcheck="false"></textarea>
     </div>
 
     <div class="field-group">
-      <label>BattleTag to test against</label>
-      <input type="text" id="verifyBattletag" placeholder="Name#1234" autocomplete="off" spellcheck="false">
+      <label>BattleTag para probar</label>
+      <input type="text" id="verifyBattletag" placeholder="Nombre#1234" autocomplete="off" spellcheck="false">
     </div>
 
-    <button class="btn-primary" id="verifyBtn" onclick="verifyGuide()">🔍 Verify Guide</button>
+    <button class="btn-primary" id="verifyBtn" onclick="verifyGuide()">🔍 Verificar Guía</button>
 
-    <div class="status" id="verifyStatus">Paste a guide string and the BattleTag it was generated for, then click Verify.</div>
+    <div class="status" id="verifyStatus">Pega una cadena de guía y el BattleTag con el que se generó, luego haz clic en Verificar.</div>
 
     <div class="verify-result-banner" id="verifyBanner"></div>
   </div><!-- /pane-verify -->
@@ -1285,7 +1285,7 @@ self.onmessage = async function (event) {
 </div>
 </div>
 
-<div class="offline-badge" id="offlineBadge">⚡ Offline — showing cached guide</div>
+<div class="offline-badge" id="offlineBadge">⚡ Sin conexión — mostrando guía en caché</div>
 
 <div class="toast" id="toast"></div>
 <script src="https://inariaa.github.io/rxp_decrypter/vendor/pako.min.js"></script>
@@ -1429,12 +1429,12 @@ let _guideCommitDates = {}; // per-locale GitHub last-commit dates, set by fetch
 
 function timeAgo(dateMs) {
   const diffMin = Math.floor((Date.now() - dateMs) / 60000);
-  if (diffMin < 1) return 'just now';
-  if (diffMin < 60) return `${diffMin} min ago`;
+  if (diffMin < 1) return 'justo ahora';
+  if (diffMin < 60) return `hace ${diffMin} min`;
   const hours = Math.floor(diffMin / 60);
-  if (hours < 24) return `${hours}h ${diffMin % 60}m ago`;
+  if (hours < 24) return `hace ${hours}h ${diffMin % 60}m`;
   const days = Math.floor(hours / 24);
-  return `${days}d ${hours % 24}h ago`;
+  return `hace ${days}d ${hours % 24}h`;
 }
 
 function updateFreshnessNote() {
@@ -1452,15 +1452,15 @@ function updateFreshnessNote() {
   if (!bestDateMs) { el.textContent = ''; return; }
 
   const ageHours = (Date.now() - bestDateMs) / 3600000;
-  let text = `Last updated ${timeAgo(bestDateMs)}`;
+  let text = `Última actualización: ${timeAgo(bestDateMs)}`;
 
   // Escalating staleness warnings at >24h and >72h.
   if (ageHours > 72) {
     el.classList.add('stale');
-    text += ' — guide may be outdated, try "Check for Updates".';
+    text += ' — la guía puede estar desactualizada, prueba "Buscar Actualizaciones".';
   } else if (ageHours > 24) {
     el.classList.add('somewhat-stale');
-    text += ' — consider checking for updates.';
+    text += ' — considera buscar actualizaciones.';
   }
 
   // Reset classes when it's fresh again.
@@ -1636,18 +1636,18 @@ async function generateGuide() {
   if (_guideGenerated) {
     // Second click: copy to clipboard
     await navigator.clipboard.writeText(document.getElementById('guideOutput').value);
-    setStatus(`Copied! Paste into RXPGuides.`, "success");
-    showToast("Copied to clipboard!");
+    setStatus(`¡Copiado! Pégalo en RXPGuides.`, "success");
+    showToast("¡Copiado al portapapeles!");
     return;
   }
 
   const tag = document.getElementById('battletag').value.trim();
   if (!tag) {
-    setStatus("Please enter your BattleTag first.", "error");
+    setStatus("Por favor, ingresa tu BattleTag primero.", "error");
     return;
   }
   if (!/^([^#<>&"\x00-\x1F]+)#(\d+)$/.test(tag)) {
-    setStatus("Invalid format. Use: Name#1234", "error");
+    setStatus("Formato inválido. Usa: Nombre#1234", "error");
     return;
   }
   // Allow Unicode characters in BattleTags (Korean, CJK, etc.)
@@ -1655,7 +1655,7 @@ async function generateGuide() {
   const locale = document.getElementById('language').value;
 
   try {
-    setStatus("Generating...", "info");
+    setStatus("Generando...", "info");
     await loadPako();
 
     const text = await getPlainText(locale);
@@ -1691,9 +1691,9 @@ async function generateGuide() {
 
     [
       ['BattleTag', tag],
-      ['Language', languageName],
-      ['Guides', String(guideCount)],
-      ['Size', `${sizeMB} MB`]
+      ['Idioma', languageName],
+      ['Guías', String(guideCount)],
+      ['Tamaño', `${sizeMB} MB`]
     ].forEach(([label, value]) => {
       const row = document.createElement('div');
       row.className = 'stat-row';
@@ -1722,26 +1722,26 @@ async function generateGuide() {
       verifyEl.className = 'verify-badge valid';
       // Show the tag without the #digits suffix (e.g. "Blitz" not "Blitz#1234") to read naturally.
       const displayName = tag.replace(/#\d+$/, '');
-      verifyEl.textContent = '\u2714 Guide is ready for ' + displayName;
+      verifyEl.textContent = '\u2714 Guía lista para ' + displayName;
     } else if (check.status === 'wrong_tag') {
       // Theoretically impossible since we just built it, but flag it clearly anyway.
       verifyEl.className = 'verify-badge warn';
-      verifyEl.textContent = '\u26A0 Self-check: ' + check.detail;
+      verifyEl.textContent = '\u26A0 Autoverificación: ' + check.detail;
     } else {
       verifyEl.className = 'verify-badge error';
-      verifyEl.textContent = '\u2715 Malformed \u2014 ' + check.detail;
+      verifyEl.textContent = '\u2715 Mal formada \u2014 ' + check.detail;
     }
     statsCard.appendChild(verifyEl);
 
     document.getElementById('resultArea').style.display = 'block';
     _guideGenerated = true;
     const btn = document.getElementById('mainBtn');
-    btn.textContent = "Copy to Clipboard";
+    btn.textContent = "Copiar al Portapapeles";
     // Persist the last-used config so it's restored on next visit.
     try {
       localStorage.setItem('rxp_config', JSON.stringify({ tag, locale }));
     } catch (e) {}
-    setStatus(`Generated ${guideCount} guides. Click button again to copy.`, "success");
+    setStatus(`Se generaron ${guideCount} guías. Pulsa el botón de nuevo para copiar.`, "success");
   } catch (err) {
     setStatus(`Error: ${err.message}`, "error");
   }
@@ -1750,7 +1750,7 @@ async function generateGuide() {
 // Reset button when tag or language changes
 document.getElementById('battletag').addEventListener('input', () => {
   _guideGenerated = false;
-  document.getElementById('mainBtn').textContent = 'Generate Guide';
+  document.getElementById('mainBtn').textContent = 'Generar Guía';
   document.getElementById('resultArea').style.display = 'none';
 });
 
@@ -1771,7 +1771,7 @@ document.getElementById('battletag').addEventListener('input', () => {
 });
 document.getElementById('language').addEventListener('change', () => {
   _guideGenerated = false;
-  document.getElementById('mainBtn').textContent = 'Generate Guide';
+  document.getElementById('mainBtn').textContent = 'Generar Guía';
   document.getElementById('resultArea').style.display = 'none';
   updateFreshnessNote(); // reflect the new locale's commit date if already cached
 });
@@ -1790,13 +1790,13 @@ function downloadGuide() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setStatus("Downloaded as .txt", "success");
+  setStatus("Descargado como .txt", "success");
 }
 
 async function checkUpdate() {
   const locale = document.getElementById('language').value;
   try {
-    setStatus("Checking for updates...", "info");
+    setStatus("Buscando actualizaciones...", "info");
     await loadPako();
     // Save old data to compare
     const oldData = _guideCache[locale] || null;
@@ -1805,7 +1805,7 @@ async function checkUpdate() {
     _textCache['raw:' + locale] = null;
     const data = await fetchGuide(locale, true);
     if (!data.includes('|') || !data.includes(':')) {
-      setStatus("Invalid response from server.", "error");
+      setStatus("Respuesta inválida del servidor.", "error");
       return;
     }
     // Refresh the commit date in background (non-blocking for the status message).
@@ -1817,12 +1817,12 @@ async function checkUpdate() {
       updateSourceStatus(locale);
     }
     if (oldData && oldData === data) {
-      setStatus("Already up to date.", "success");
+      setStatus("Ya tienes la última versión.", "success");
     } else {
-      setStatus("Updated successfully!", "success");
+      setStatus("¡Actualizado correctamente!", "success");
     }
   } catch (err) {
-    setStatus(`Update failed: ${err.message}`, "error");
+    setStatus(`Error al actualizar: ${err.message}`, "error");
   } finally {
     updateFreshnessNote(); // reflect fresh fetch timestamp immediately
   }
@@ -1984,20 +1984,20 @@ function updateSourceStatus(locale) {
   if (statusEl) {
     statusEl.classList.remove('has-updates', 'up-to-date');
     if (!dateMs) {
-      statusEl.textContent = '⏳ Checking source updates...';
+      statusEl.textContent = '⏳ Buscando actualizaciones en la fuente...';
     } else if (newCount > 0) {
       statusEl.classList.add('has-updates');
       const countText = newCount >= 10 ? '10+' : String(newCount);
-      statusEl.innerHTML = `<span>🆕 <strong>${countText}</strong> new update${newCount === 1 ? '' : 's'} in source</span><span>${timeAgo(dateMs)}</span>`;
+      statusEl.innerHTML = `<span>🆕 <strong>${countText}</strong> cambio${newCount === 1 ? '' : 's'} nuevo${newCount === 1 ? '' : 's'} en la fuente</span><span>${timeAgo(dateMs)}</span>`;
     } else {
       statusEl.classList.add('up-to-date');
-      statusEl.innerHTML = `<span>✅ Source up to date</span><span>${timeAgo(dateMs)}</span>`;
+      statusEl.innerHTML = `<span>✅ Fuente al día</span><span>${timeAgo(dateMs)}</span>`;
     }
   }
 
   if (badgeEl) {
     if (newCount > 0) {
-      badgeEl.textContent = newCount >= 10 ? '10+ NEW' : `${newCount} NEW`;
+      badgeEl.textContent = newCount >= 10 ? '10+ NUEVOS' : `${newCount} NUEVO${newCount === 1 ? '' : 'S'}`;
       badgeEl.hidden = false;
     } else {
       badgeEl.hidden = true;
@@ -2040,11 +2040,11 @@ async function fetchLastUpdated(locale) {
 async function updateFooter() {
   const locale = document.getElementById('language').value;
   const date = await fetchLastUpdated(locale);
-  const base = 'v2.1 | made by slcker';
+  const base = 'v2.1 | hecho por slcker';
   if (date) {
     const opts = { year: 'numeric', month: 'short', day: 'numeric' };
     const timeOpts = { hour: '2-digit', minute: '2-digit' };
-    document.getElementById('footerInfo').textContent = `${base} | Updated ${date.toLocaleDateString(undefined, opts)}, ${date.toLocaleTimeString(undefined, timeOpts)}`;
+    document.getElementById('footerInfo').textContent = `${base} | Actualizado ${date.toLocaleDateString(undefined, opts)}, ${date.toLocaleTimeString(undefined, timeOpts)}`;
   } else {
     document.getElementById('footerInfo').textContent = base;
   }
@@ -2437,12 +2437,12 @@ function showVerifyResult(result) {
   banner.className = 'verify-result-banner ' + cls;
   let html = '<span class="vr-icon">' + icon + '</span> <span>';
   if (result.status === 'valid') {
-    html += 'Valid guide \u2014 matches BattleTag and checksum. ' + escapeHtml(result.detail);
+    html += 'Guía válida \u2014 coincide con el BattleTag y la suma de verificación. ' + escapeHtml(result.detail);
   } else if (result.status === 'wrong_tag') {
-    html += '<b>Wrong BattleTag or corrupted data.</b><br>' + escapeHtml(result.detail) +
-            '<br><span class="vr-hint">Hint: If the guide was generated for a different player, decryption produces garbage that fails to inflate as zlib.</span>';
+    html += '<b>BattleTag incorrecto o datos dañados.</b><br>' + escapeHtml(result.detail) +
+            '<br><span class="vr-hint">Pista: Si la guía se generó para otro jugador, al descifrarla produce datos inválidos que fallan al descomprimir.</span>';
   } else {
-    html += '<b>Malformed guide string.</b><br>' + escapeHtml(result.detail);
+    html += '<b>Cadena de guía mal formada.</b><br>' + escapeHtml(result.detail);
   }
   banner.innerHTML = html + '</span>';
 }
@@ -2510,14 +2510,14 @@ document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
     if (allFailed) {
       // No guide available — show friendly empty state
       document.getElementById('emptyState').style.display = 'block';
-      setStatus("No guide available. Check your connection and try \"Check for Updates\".", "error");
+      setStatus("No hay guía disponible. Revisa tu conexión e intenta \"Buscar Actualizaciones\".", "error");
     } else {
-      setStatus("Ready. Enter your BattleTag and click Generate.", "info");
+      setStatus("Listo. Ingresa tu BattleTag y haz clic en Generar.", "info");
     }
   } catch (e) {
     console.warn("Auto-fetch on load failed:", e.message);
     document.getElementById('emptyState').style.display = 'block';
-    setStatus(`Load issue: ${e.message} — try \"Check for Updates\"`, "error");
+    setStatus(`Problema al cargar: ${e.message} — intenta \"Buscar Actualizaciones\"`, "error");
   }
   updateFooter(); // also triggers fetchLastUpdated → updateFreshnessNote for each locale
   updateFreshnessNote(); // reflect any commit dates already cached by the time we get here
