@@ -52,8 +52,11 @@ window.__safeCall = function (name) {
     color: var(--text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
-    padding: 20px;
+    padding: 16px;
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   body::after {
@@ -87,8 +90,10 @@ window.__safeCall = function (name) {
     border-radius: 20px;
     padding: 5px;
     width: 100%;
-    max-width: 490px;
+    max-width: 880px;
     margin: 0 auto;
+    position: relative;
+    z-index: 1;
     box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,80,80,0.04);
   }
 
@@ -114,11 +119,38 @@ window.__safeCall = function (name) {
   .container {
     background: var(--surface);
     border-radius: 16px;
-    padding: 40px;
+    padding: 26px 28px 30px;
     width: 100%;
     box-sizing: border-box;
     margin: 0;
     position: relative;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel-tool {
+    min-width: 0;
+  }
+
+  @media (max-width: 760px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .container {
+      padding: 22px 18px 26px;
+    }
   }
 
   /* Garland lights row at the top of the card interior */
@@ -136,11 +168,11 @@ window.__safeCall = function (name) {
 
   .logo {
     text-align: center;
-    margin-bottom: 28px;
+    margin-bottom: 14px;
   }
 
   .logo h1 {
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: -0.5px;
     background: linear-gradient(135deg, var(--accent), #b4befe);
@@ -729,121 +761,85 @@ window.__safeCall = function (name) {
     opacity: 1;
   }
 
-  /* Landing section */
-  .landing {
-    width: 100%;
-    background: transparent;
-    padding: 60px 24px;
-    display: flex;
-    justify-content: center;
-  }
-
-  .landing-inner {
-    max-width: 520px;
-    width: 100%;
-    text-align: center;
-  }
-
+  /* Compact info panel inside the single rectangular card */
   .landing-badge {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--green);
     font-weight: 600;
-    letter-spacing: 1.5px;
-    margin-bottom: 20px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
   }
 
   .landing-title {
-    font-size: 2.4rem;
+    font-size: 1.45rem;
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1.2;
     color: var(--text);
-    margin-bottom: 16px;
   }
 
-  .landing-desc {
-    font-size: 0.95rem;
+  .landing-subtitle {
+    font-size: 0.72rem;
+    font-weight: 600;
     color: var(--subtext);
-    line-height: 1.7;
-    margin-bottom: 28px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-top: -4px;
   }
 
   .landing-card {
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--overlay);
-    border-radius: 12px;
-    padding: 20px 24px;
-    margin-bottom: 28px;
+    border-radius: 10px;
+    padding: 12px 14px;
     text-align: left;
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.05), 0 0 40px rgba(255, 80, 80, 0.03);
   }
 
   .card-header {
-    font-size: 0.9rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--green);
-    margin-bottom: 12px;
+    margin-bottom: 6px;
   }
 
   .card-list {
     list-style: none;
     padding: 0;
     color: var(--subtext);
-    font-size: 0.85rem;
-    line-height: 1.7;
+    font-size: 0.8rem;
+    line-height: 1.45;
   }
 
-  .card-list li { margin-bottom: 6px; padding-left: 16px; position: relative; }
+  .card-list li { margin-bottom: 4px; padding-left: 14px; position: relative; }
+  .card-list li:last-child { margin-bottom: 0; }
   .card-list li::before { content: '•'; position: absolute; left: 0; color: var(--accent); }
   .card-list strong { color: var(--text); }
 
-  .landing-cta {
-    display: inline-block;
-    padding: 12px 28px;
-    background: linear-gradient(135deg, #e8b730, #c0392b);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.2s;
-    box-shadow: 0 4px 16px rgba(232, 183, 48, 0.2);
-  }
-
-  .landing-cta:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(232, 183, 48, 0.35);
-  }
-
   .howto {
-    max-width: 480px;
-    margin: 24px auto 0;
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--overlay);
-    border-radius: 12px;
-    padding: 20px 24px;
-    box-shadow: 0 0 16px rgba(255,215,0,0.04);
+    border-radius: 10px;
+    padding: 12px 14px;
   }
 
   .howto h3 {
-    font-size: 0.9rem;
+    font-size: 0.82rem;
     color: var(--xmas-green);
-    margin-bottom: 12px;
+    margin-bottom: 6px;
     font-weight: 600;
   }
 
   .howto ol {
     padding-left: 18px;
     color: var(--subtext);
-    font-size: 0.85rem;
-    line-height: 1.8;
+    font-size: 0.8rem;
+    line-height: 1.5;
   }
 
   .howto strong { color: var(--text); }
 
   .sound-toggle {
     position: absolute;
-    top: 36px;
+    top: 18px;
     right: 16px;
     background: none;
     border: none;
@@ -851,6 +847,7 @@ window.__safeCall = function (name) {
     font-size: 1rem;
     opacity: 0.5;
     transition: opacity 0.2s;
+    z-index: 2;
   }
 
   .sound-toggle:hover { opacity: 1; }
@@ -1104,30 +1101,65 @@ self.onmessage = async function (event) {
 })();
 </script>
 
-<div class="landing" id="landing">
-  <div class="landing-inner">
-    <div class="landing-badge">RXPFree /</div>
-    <h1 class="landing-title">🎄 Skip the paywall.<br>Forever Guides, free. 🎄</h1>
-    <div style="font-size:0.75rem; font-weight:600; color:var(--subtext); letter-spacing:2px; text-transform:uppercase; margin-top:-8px; margin-bottom:16px;">WoW Forever Edition</div>
-    <div class="landing-card">
-      <div class="card-header">🔒 Private by design</div>
-      <ul class="card-list">
-        <li><strong>Your tag stays on your machine.</strong> No server ever sees it.</li>
-        <li><strong>No cookies, no analytics.</strong> This page talks to nothing but GitHub's raw file host.</li>
-        <li><strong>Takes 5 seconds.</strong> Paste the result into WoW and you're done.</li>
-      </ul>
-    </div>
-    <button class="landing-cta" onclick="scrollToTool()">🎁 Get your guide ↓</button>
-  </div>
-</div>
-
 <div class="card-border">
 <div class="container" id="toolSection">
   <div class="snow-cap"></div>
-  <div class="logo">
-    <h1><span class="emoji">🎅</span> Generate Your Guide <span class="emoji">🎅</span></h1>
-    <p>Paste into RXPGuides to unlock</p>
-  </div>
+  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
+
+  <div class="main-grid">
+    <!-- Left column: info, privacy, how-to, changelog -->
+    <div class="panel-info">
+      <div class="landing-badge">RXPFree /</div>
+      <h1 class="landing-title">🎄 Skip the paywall.<br>Forever Guides, free. 🎄</h1>
+      <div class="landing-subtitle">WoW Forever Edition</div>
+
+      <div class="landing-card">
+        <div class="card-header">🔒 Private by design</div>
+        <ul class="card-list">
+          <li><strong>Your tag stays on your machine.</strong> No server ever sees it.</li>
+          <li><strong>No cookies, no analytics.</strong> Talks only to GitHub's raw file host.</li>
+          <li><strong>Takes 5 seconds.</strong> Paste the result into WoW and you're done.</li>
+        </ul>
+      </div>
+
+      <div class="howto">
+        <h3>How to use</h3>
+        <ol>
+          <li><strong>Copy</strong> your guide string from the right</li>
+          <li>In WoW → RXPGuides menu → <strong>Import guide</strong></li>
+          <li>Paste (Ctrl+V) → click <strong>Import</strong></li>
+        </ol>
+      </div>
+
+      <details class="changelog">
+        <summary>Changelog</summary>
+        <div class="changelog-body">
+          <div class="changelog-ver"><strong>v2.1</strong></div>
+          <ul>
+            <li>BattleTag auto-fix: pasted tags with extra spaces or a missing/misplaced "#" are corrected automatically.</li>
+            <li>Staleness indicator: warns if guide data hasn't been updated in over 24 hours (amber) or 72+ hours (red).</li>
+          </ul>
+          <div class="changelog-ver"><strong>v2.0</strong></div>
+          <ul>
+            <li>Added Verify mode: paste a guide string + BattleTag to confirm it's intact, uncorrupted, and matches the tag before importing.</li>
+            <li>BattleTag field now auto-focuses after loading saved data.</li>
+          </ul>
+          <div class="changelog-ver"><strong>v1.0</strong></div>
+          <ul>
+            <li>Initial release: generate and save RXPGuides strings for WoW Forever Edition, fully offline-capable with no server round-trip required.</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="footer" id="footerInfo">v2.1 | made by slcker</div>
+    </div>
+
+    <!-- Right column: tool -->
+    <div class="panel-tool">
+      <div class="logo">
+        <h1><span class="emoji">🎅</span> Generate Your Guide <span class="emoji">🎅</span></h1>
+        <p>Paste into RXPGuides to unlock</p>
+      </div>
 
   <!-- Experimental: mode tabs -->
   <div class="mode-tabs" role="tablist">
@@ -1213,39 +1245,8 @@ self.onmessage = async function (event) {
 
     <div class="verify-result-banner" id="verifyBanner"></div>
   </div><!-- /pane-verify -->
-
-  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
-
-  <div class="footer" id="footerInfo">v2.1 | made by slcker</div>
-
-  <div class="howto">
-    <h3>How to use</h3>
-    <ol>
-      <li><strong>Copy</strong> your guide string from above</li>
-      <li>In WoW → RXPGuides menu → <strong>Import guide</strong></li>
-      <li>Paste (Ctrl+V) → click <strong>Import</strong></li>
-    </ol>
-  </div>
-
-  <details class="changelog">
-    <summary>Changelog</summary>
-    <div class="changelog-body">
-      <div class="changelog-ver"><strong>v2.1</strong></div>
-      <ul>
-        <li>BattleTag auto-fix: pasted tags with extra spaces or a missing/misplaced "#" are corrected automatically.</li>
-        <li>Staleness indicator: warns if guide data hasn't been updated in over 24 hours (amber) or 72+ hours (red).</li>
-      </ul>
-      <div class="changelog-ver"><strong>v2.0</strong></div>
-      <ul>
-        <li>Added Verify mode: paste a guide string + BattleTag to confirm it's intact, uncorrupted, and matches the tag before importing.</li>
-        <li>BattleTag field now auto-focuses after loading saved data.</li>
-      </ul>
-      <div class="changelog-ver"><strong>v1.0</strong></div>
-      <ul>
-        <li>Initial release: generate and save RXPGuides strings for WoW Forever Edition, fully offline-capable with no server round-trip required.</li>
-      </ul>
-    </div>
-  </details>
+    </div><!-- /panel-tool -->
+  </div><!-- /main-grid -->
 </div>
 </div>
 
